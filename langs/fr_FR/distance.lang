@@ -1,0 +1,67 @@
+# Translation file
+#
+# Generic
+#
+ModuleDistanceName = Distance
+ModuleDistanceDesc = Calcule la distance/durée de trajet entre votre société et chaque tiers (voiture, vélo, marche), en utilisant des services gratuits basés sur OpenStreetMap.
+
+#
+# Admin page
+#
+DistanceSetup = Paramétrage de Distance
+Settings = Paramètres
+DistanceSetupPage = Configurez l'adresse de référence, les modes de transport à calculer et les services utilisés pour le géocodage et le calcul d'itinéraire.
+
+DistanceOriginTitle = Adresse de référence
+DistanceOriginDesc = Adresse à partir de laquelle les distances sont calculées. Laissez vide pour utiliser l'adresse de la société configurée dans Accueil - Configuration - Entreprise/Organisation.
+DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
+
+DistanceModesTitle = Modes de transport
+DistanceModesDesc = Choisissez les modes de transport à calculer, ainsi que les distances en-deçà et au-delà desquelles il n'est pas utile de calculer un mode donné (0 = pas de limite). Les seuils sont vérifiés sur la distance à vol d'oiseau, avant d'appeler le service de calcul d'itinéraire.
+DistanceMode = Mode
+DistanceMinKm = Seuil minimum
+DistanceMinKmHint = 0 = pas de minimum
+DistanceMaxKm = Seuil maximum
+DistanceMaxKmHint = 0 = pas de limite
+DistanceRoutingUrl = URL du service de calcul d'itinéraire
+
+DistanceModeCar = Voiture
+DistanceModeBike = Vélo
+DistanceModeFoot = Marche
+
+DistanceNominatimTitle = Géocodage (OpenStreetMap Nominatim)
+DistanceNominatimDesc = Utilisé pour convertir une adresse en coordonnées GPS. Les résultats sont mis en cache, une adresse donnée n'est donc géocodée qu'une seule fois. Le serveur public Nominatim impose une limite d'1 requête/seconde : utilisez votre propre instance pour un usage intensif.
+DistanceNominatimUrl = URL du serveur Nominatim
+DistanceNominatimEmail = Email de contact
+DistanceNominatimEmailHint = recommandé par la politique d'utilisation de Nominatim
+DistanceUserAgent = User-Agent envoyé avec les requêtes
+
+DistanceMassCalcTitle = Calcul en masse
+DistanceMassCalcDesc = Calcule la distance pour tous les tiers ayant une adresse renseignée. Cela peut prendre du temps (le géocodage est limité à environ 1 adresse/seconde) et s'exécute pendant le chargement de la page.
+DistanceMassCalcForce = Recalculer aussi les tiers déjà calculés
+DistanceMassCalcLaunch = Lancer le calcul en masse
+DistanceMassCalcStop = Arrêter
+DistanceMassCalcConfirm = Cela peut prendre plusieurs minutes selon le nombre de tiers. Vous pourrez arrêter et reprendre plus tard. Continuer ?
+DistanceMassCalcDone = Terminé : %s tiers traités, %s calculs effectués, %s erreurs.
+DistanceMassCalcComputations = calculs
+DistanceMassCalcErrors = erreurs
+DistanceMassCalcFinished = Terminé.
+DistanceMassCalcStopped = Arrêt demandé : le lot en cours se termine, puis le traitement s'arrête. Relancez plus tard pour reprendre là où vous en étiez.
+DistanceMassCalcNetworkError = Erreur réseau, arrêt du traitement. Vous pouvez relancer, la reprise se fera au bon endroit.
+DistanceMassCalcLog = Journal de la dernière exécution
+DistanceMassCalcLogHint = seule la dernière exécution est conservée
+
+DistanceRecalculate = Recalculer les distances
+DistanceRecalculated = Distances recalculées.
+
+#
+# About page
+#
+About = À propos
+DistanceAbout = À propos de Distance
+DistanceAboutPage = Page à propos de Distance
+
+#
+# Top menu page
+#
+DistanceArea = Distance

@@ -1,0 +1,67 @@
+# Translation file
+#
+# Generic
+#
+ModuleDistanceName = Distance
+ModuleDistanceDesc = Computes the travel distance/duration between your company and each of your thirdparties (car, bike, walk), using free OpenStreetMap based services.
+
+#
+# Admin page
+#
+DistanceSetup = Distance setup
+Settings = Settings
+DistanceSetupPage = Configure the reference address, the transport modes to compute and the services used for geocoding and routing.
+
+DistanceOriginTitle = Reference address
+DistanceOriginDesc = Address distances are computed from. Leave empty to use the company address configured in Home - Setup - Company/Organization.
+DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
+
+DistanceModesTitle = Transport modes
+DistanceModesDesc = Choose which transport modes to compute, and the distances below and beyond which it is not worth computing a given mode (0 = no limit). The thresholds are checked on the straight-line distance, before calling the routing service.
+DistanceMode = Mode
+DistanceMinKm = Minimum threshold
+DistanceMinKmHint = 0 = no minimum
+DistanceMaxKm = Maximum threshold
+DistanceMaxKmHint = 0 = no limit
+DistanceRoutingUrl = Routing service URL
+
+DistanceModeCar = Car
+DistanceModeBike = Bike
+DistanceModeFoot = Walk
+
+DistanceNominatimTitle = Geocoding (OpenStreetMap Nominatim)
+DistanceNominatimDesc = Used to convert an address into GPS coordinates. Results are cached so a given address is only ever geocoded once. The public Nominatim server enforces a rate limit of 1 request/second: point this to your own instance for heavy usage.
+DistanceNominatimUrl = Nominatim server URL
+DistanceNominatimEmail = Contact email
+DistanceNominatimEmailHint = recommended by the Nominatim usage policy
+DistanceUserAgent = User-Agent sent with requests
+
+DistanceMassCalcTitle = Mass computation
+DistanceMassCalcDesc = Computes the distance for every thirdparty having a filled in address. This may take a while (geocoding is rate limited to about 1 address/second) and runs while the page loads.
+DistanceMassCalcForce = Also recompute thirdparties that already have a result
+DistanceMassCalcLaunch = Launch mass computation
+DistanceMassCalcStop = Stop
+DistanceMassCalcConfirm = This may take several minutes depending on the number of thirdparties. You can stop and resume it later. Continue?
+DistanceMassCalcDone = Done: %s thirdparties processed, %s computations made, %s errors.
+DistanceMassCalcComputations = computations
+DistanceMassCalcErrors = errors
+DistanceMassCalcFinished = Done.
+DistanceMassCalcStopped = Stop requested: the current batch finishes, then the run stops. Launch it again later to resume where it left off.
+DistanceMassCalcNetworkError = Network error, run stopped. You can launch it again, it will resume at the right place.
+DistanceMassCalcLog = Last run log
+DistanceMassCalcLogHint = only the last run is kept
+
+DistanceRecalculate = Recalculate distances
+DistanceRecalculated = Distances recalculated.
+
+#
+# About page
+#
+About = About
+DistanceAbout = About Distance
+DistanceAboutPage = Distance about page
+
+#
+# Top menu page
+#
+DistanceArea = Distance

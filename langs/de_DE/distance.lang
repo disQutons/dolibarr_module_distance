@@ -1,0 +1,67 @@
+# Translation file
+#
+# Generic
+#
+ModuleDistanceName = Entfernung
+ModuleDistanceDesc = Berechnet die Entfernung und Fahrzeit zwischen Ihrem Unternehmen und jedem Geschäftspartner (Auto, Fahrrad, zu Fuß) mithilfe kostenloser, auf OpenStreetMap basierender Dienste.
+
+#
+# Admin page
+#
+DistanceSetup = Einstellungen für Entfernung
+Settings = Einstellungen
+DistanceSetupPage = Konfigurieren Sie die Referenzadresse, die zu berechnenden Verkehrsmittel und die für Geokodierung und Routenberechnung verwendeten Dienste.
+
+DistanceOriginTitle = Referenzadresse
+DistanceOriginDesc = Adresse, von der aus die Entfernungen berechnet werden. Lassen Sie das Feld leer, um die unter Start - Einstellungen - Unternehmen/Organisation konfigurierte Adresse des Unternehmens zu verwenden.
+DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
+
+DistanceModesTitle = Verkehrsmittel
+DistanceModesDesc = Wählen Sie die zu berechnenden Verkehrsmittel sowie die Entfernungen, unter- und oberhalb derer sich die Berechnung eines Verkehrsmittels nicht lohnt (0 = keine Begrenzung). Die Schwellenwerte werden anhand der Luftlinie geprüft, bevor der Routenberechnungsdienst aufgerufen wird.
+DistanceMode = Verkehrsmittel
+DistanceMinKm = Unterer Schwellenwert
+DistanceMinKmHint = 0 = kein Minimum
+DistanceMaxKm = Oberer Schwellenwert
+DistanceMaxKmHint = 0 = keine Begrenzung
+DistanceRoutingUrl = URL des Routenberechnungsdienstes
+
+DistanceModeCar = Auto
+DistanceModeBike = Fahrrad
+DistanceModeFoot = Zu Fuß
+
+DistanceNominatimTitle = Geokodierung (OpenStreetMap Nominatim)
+DistanceNominatimDesc = Dient dazu, eine Adresse in GPS-Koordinaten umzuwandeln. Die Ergebnisse werden zwischengespeichert, sodass jede Adresse nur einmal geokodiert wird. Der öffentliche Nominatim-Server ist auf 1 Anfrage pro Sekunde begrenzt: Verwenden Sie bei intensiver Nutzung Ihre eigene Instanz.
+DistanceNominatimUrl = URL des Nominatim-Servers
+DistanceNominatimEmail = Kontakt-E-Mail
+DistanceNominatimEmailHint = von den Nutzungsrichtlinien von Nominatim empfohlen
+DistanceUserAgent = Mit den Anfragen gesendeter User-Agent
+
+DistanceMassCalcTitle = Massenberechnung
+DistanceMassCalcDesc = Berechnet die Entfernung für alle Geschäftspartner mit ausgefüllter Adresse. Dies kann einige Zeit dauern (die Geokodierung ist auf etwa 1 Adresse pro Sekunde begrenzt) und läuft, während die Seite geladen wird.
+DistanceMassCalcForce = Auch bereits berechnete Geschäftspartner neu berechnen
+DistanceMassCalcLaunch = Massenberechnung starten
+DistanceMassCalcStop = Anhalten
+DistanceMassCalcConfirm = Dies kann je nach Anzahl der Geschäftspartner mehrere Minuten dauern. Sie können den Vorgang anhalten und später fortsetzen. Fortfahren?
+DistanceMassCalcDone = Abgeschlossen: %s Geschäftspartner verarbeitet, %s Berechnungen durchgeführt, %s Fehler.
+DistanceMassCalcComputations = Berechnungen
+DistanceMassCalcErrors = Fehler
+DistanceMassCalcFinished = Abgeschlossen.
+DistanceMassCalcStopped = Anhalten angefordert: Der laufende Stapel wird abgeschlossen, danach stoppt die Verarbeitung. Starten Sie sie später erneut, um an derselben Stelle fortzufahren.
+DistanceMassCalcNetworkError = Netzwerkfehler, Verarbeitung angehalten. Sie können sie erneut starten, sie wird an der richtigen Stelle fortgesetzt.
+DistanceMassCalcLog = Protokoll der letzten Ausführung
+DistanceMassCalcLogHint = nur die letzte Ausführung wird aufbewahrt
+
+DistanceRecalculate = Entfernungen neu berechnen
+DistanceRecalculated = Entfernungen neu berechnet.
+
+#
+# About page
+#
+About = Über
+DistanceAbout = Über Entfernung
+DistanceAboutPage = Infoseite von Entfernung
+
+#
+# Top menu page
+#
+DistanceArea = Entfernung

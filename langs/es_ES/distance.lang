@@ -1,0 +1,67 @@
+# Translation file
+#
+# Generic
+#
+ModuleDistanceName = Distancia
+ModuleDistanceDesc = Calcula la distancia y la duración del trayecto entre su empresa y cada tercero (coche, bicicleta, a pie), utilizando servicios gratuitos basados en OpenStreetMap.
+
+#
+# Admin page
+#
+DistanceSetup = Configuración de Distancia
+Settings = Configuración
+DistanceSetupPage = Configure la dirección de referencia, los modos de transporte que se calcularán y los servicios utilizados para la geocodificación y el cálculo de rutas.
+
+DistanceOriginTitle = Dirección de referencia
+DistanceOriginDesc = Dirección desde la que se calculan las distancias. Déjela vacía para utilizar la dirección de la empresa configurada en Inicio - Configuración - Empresa/Organización.
+DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
+
+DistanceModesTitle = Modos de transporte
+DistanceModesDesc = Elija los modos de transporte que se calcularán, así como las distancias por debajo y por encima de las cuales no merece la pena calcular un modo determinado (0 = sin límite). Los umbrales se comprueban sobre la distancia en línea recta, antes de llamar al servicio de cálculo de rutas.
+DistanceMode = Modo
+DistanceMinKm = Umbral mínimo
+DistanceMinKmHint = 0 = sin mínimo
+DistanceMaxKm = Umbral máximo
+DistanceMaxKmHint = 0 = sin límite
+DistanceRoutingUrl = URL del servicio de cálculo de rutas
+
+DistanceModeCar = Coche
+DistanceModeBike = Bicicleta
+DistanceModeFoot = A pie
+
+DistanceNominatimTitle = Geocodificación (OpenStreetMap Nominatim)
+DistanceNominatimDesc = Se utiliza para convertir una dirección en coordenadas GPS. Los resultados se guardan en caché, por lo que cada dirección solo se geocodifica una vez. El servidor público de Nominatim impone un límite de 1 petición por segundo: utilice su propia instancia para un uso intensivo.
+DistanceNominatimUrl = URL del servidor Nominatim
+DistanceNominatimEmail = Correo electrónico de contacto
+DistanceNominatimEmailHint = recomendado por la política de uso de Nominatim
+DistanceUserAgent = User-Agent enviado con las peticiones
+
+DistanceMassCalcTitle = Cálculo masivo
+DistanceMassCalcDesc = Calcula la distancia de todos los terceros que tengan una dirección informada. Puede tardar un tiempo (la geocodificación está limitada a aproximadamente 1 dirección por segundo) y se ejecuta mientras se carga la página.
+DistanceMassCalcForce = Volver a calcular también los terceros ya calculados
+DistanceMassCalcLaunch = Iniciar el cálculo masivo
+DistanceMassCalcStop = Detener
+DistanceMassCalcConfirm = Esto puede tardar varios minutos según el número de terceros. Podrá detenerlo y reanudarlo más tarde. ¿Continuar?
+DistanceMassCalcDone = Terminado: %s terceros procesados, %s cálculos realizados, %s errores.
+DistanceMassCalcComputations = cálculos
+DistanceMassCalcErrors = errores
+DistanceMassCalcFinished = Terminado.
+DistanceMassCalcStopped = Detención solicitada: el lote en curso finaliza y luego el proceso se detiene. Vuelva a iniciarlo más tarde para reanudarlo donde se quedó.
+DistanceMassCalcNetworkError = Error de red, proceso detenido. Puede volver a iniciarlo, se reanudará en el punto correcto.
+DistanceMassCalcLog = Registro de la última ejecución
+DistanceMassCalcLogHint = solo se conserva la última ejecución
+
+DistanceRecalculate = Recalcular las distancias
+DistanceRecalculated = Distancias recalculadas.
+
+#
+# About page
+#
+About = Acerca de
+DistanceAbout = Acerca de Distancia
+DistanceAboutPage = Página Acerca de Distancia
+
+#
+# Top menu page
+#
+DistanceArea = Distancia
