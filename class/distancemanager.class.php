@@ -365,7 +365,7 @@ class DistanceManager
 
 		$baseurl = rtrim(getDolGlobalString('DISTANCE_NOMINATIM_URL', 'https://nominatim.openstreetmap.org'), '/');
 		$email = getDolGlobalString('DISTANCE_NOMINATIM_EMAIL');
-		$useragent = getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.0');
+		$useragent = getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.1');
 
 		$url = $baseurl.'/search?format=json&limit=1&q='.urlencode($addressString);
 		if ($email !== '') {
