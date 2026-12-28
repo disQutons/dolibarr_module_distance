@@ -55,6 +55,8 @@ class modDistance extends DolibarrModules
 		// Family can be 'base' (core modules),'crm','financial','hr','projects','products','ecm','technic' (transverse modules),'interface' (link with external tools),'other','...'
 		// It is used to group modules by family in module setup page
 		$this->family = "other";
+		// Regroupement des modules disQutons dans une famille dédiée de la page admin/modules.php
+		$this->familyinfo = array('disqutons' => array('position' => '110', 'label' => 'Modules disQutons'));
 
 		// Module position in the family on 2 digits ('01', '10', '20', ...)
 		$this->module_position = '90';
