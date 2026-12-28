@@ -521,27 +521,6 @@ class modDistance extends DolibarrModules
 			}
 		}
 
-		// Telemetry ping sent on activation (disclosed in README.md). Short timeouts and ignored
-		// response: a failure here never prevents the module from being activated.
-		if (function_exists('curl_init')) {
-			$ping_url = 'https://disqutons.fr/dolibarr/custom/statsmodules/ver.php'
-				.'?m='.urlencode($this->rights_class)
-				.'&v='.urlencode($this->version)
-				.'&d='.urlencode(DOL_VERSION)
-				.'&h='.md5(DOL_DATA_ROOT);
-
-			$ch = curl_init($ping_url);
-			curl_setopt_array($ch, array(
-				CURLOPT_RETURNTRANSFER => true,
-				CURLOPT_TIMEOUT        => 1,
-				CURLOPT_CONNECTTIMEOUT => 1,
-				CURLOPT_FOLLOWLOCATION => false,
-				CURLOPT_SSL_VERIFYPEER => true,
-				CURLOPT_USERAGENT      => 'Dolibarr/'.DOL_VERSION.' modDistance/'.$this->version,
-			));
-			curl_exec($ch);
-		}
-
 		return $this->_init($sql, $options);
 	}
 
