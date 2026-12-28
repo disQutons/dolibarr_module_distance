@@ -68,6 +68,12 @@ class DistanceManager
 	protected $lastNominatimCall = null;
 
 	/**
+	 * @var bool True when the last geocode() call got no answer at all from the server, as opposed
+	 *           to an answer saying that the address is unknown
+	 */
+	protected $geocoderUnreachable = false;
+
+	/**
 	 * @param DoliDB $db Database handler
 	 */
 	public function __construct($db)
@@ -125,6 +131,131 @@ class DistanceManager
 	}
 
 	/**
+	 * Build the ordered list of address strings to try for an address, from the most to the least
+	 * precise. The first one is always the address as typed; the next ones, only tried when the
+	 * geocoder does not know it, work around what makes Nominatim fail on postal addresses:
+	 *  - only the street line is kept (no PO box, building, "Cedex 01"...), and "1, rue X" becomes "1 rue X";
+	 *  - a Cedex zip code (44033), unknown to OpenStreetMap, is replaced by its first three digits (44000);
+	 *  - the zip code is dropped, since the real one may be yet another one (44100).
+	 * Without a street there is nothing to simplify: an approximate position (center of the town)
+	 * would give a wrong distance without any warning.
+	 *
+	 * @param	string	$address		Street address (may hold several lines)
+	 * @param	string	$zip			Zip/postal code
+	 * @param	string	$town			Town
+	 * @param	string	$countrycode	ISO country code
+	 * @return	string[]
+	 */
+	protected function buildAddressCandidates($address, $zip, $town, $countrycode = '')
+	{
+		$zip = trim((string) $zip);
+		$candidates = array($this->buildAddressString($address, $zip, $town, $countrycode));
+
+		// The street line is the first one starting with a number, else the first one that is not a PO box.
+		$street = '';
+		foreach (preg_split('/[\r\n]+/', (string) $address) as $line) {
+			$line = trim($line, " \t,;");
+			if ($line === '' || preg_match('/^(B\.?\s?P\.?|C\.?\s?S\.?|TSA)\s*\d/i', $line)) {
+				continue;
+			}
+			// A leading number is a street number, unless it is an ordinal ("3e etage", "2nd floor").
+			if (preg_match('/^\d++(?!(?:e|er|nd|nde|\s*[eè]me|\s*[eè]re)\b)/iu', $line)) {
+				$street = $line;
+				break;
+			}
+			if ($street === '') {
+				$street = $line;
+			}
+		}
+		if ($street === '') {
+			return $candidates;
+		}
+		// "1, rue X" => "1 rue X", "1 bis, rue X" => "1 bis rue X"
+		$street = preg_replace('/^(\d+\s*(?:bis|ter|quater|[a-z])?)\s*,\s*/i', '$1 ', $street);
+
+		$cleantown = trim(preg_replace('/\bcedex\b.*$/i', '', (string) $town), " \t,-");
+
+		$candidates[] = $this->buildAddressString($street, $zip, $cleantown, $countrycode);
+		if ($cleantown !== '') {
+			if ($cleantown !== trim((string) $town) && $this->isFrenchZip($zip, $countrycode)) {
+				$candidates[] = $this->buildAddressString($street, substr($zip, 0, 3).'00', $cleantown, $countrycode);
+			}
+			$candidates[] = $this->buildAddressString($street, '', $cleantown, $countrycode);
+		}
+
+		return array_values(array_unique($candidates));
+	}
+
+	/**
+	 * Tell if a zip code follows the French format, whose first two digits are the department.
+	 *
+	 * @param	string	$zip			Zip/postal code
+	 * @param	string	$countrycode	ISO country code (empty = unknown, the format alone decides)
+	 * @return	bool
+	 */
+	protected function isFrenchZip($zip, $countrycode)
+	{
+		return in_array($countrycode, array('', 'FR', 'GP', 'GF', 'MQ', 'RE', 'YT')) && preg_match('/^\d{5}$/', $zip);
+	}
+
+	/**
+	 * Geocode an address, falling back on simplified versions of it when it is unknown as typed
+	 * (see buildAddressCandidates()).
+	 *
+	 * @param	string	$address		Street address (may hold several lines)
+	 * @param	string	$zip			Zip/postal code
+	 * @param	string	$town			Town
+	 * @param	string	$countrycode	ISO country code
+	 * @return	array{lat:float,lon:float,display_name:string}|null		Coordinates, or null if not found/error
+	 */
+	public function geocodeAddress($address, $zip, $town, $countrycode = '')
+	{
+		$zip = trim((string) $zip);
+
+		foreach ($this->buildAddressCandidates($address, $zip, $town, $countrycode) as $i => $candidate) {
+			$coords = $this->geocode($candidate);
+			if ($this->geocoderUnreachable) {
+				return null; // No answer: the other attempts would only pile up timeouts.
+			}
+			if ($coords === null) {
+				continue;
+			}
+			if ($i == 0) {
+				return $coords;
+			}
+			if ($zip !== '' && !$this->isSameArea($coords['display_name'], $zip, $countrycode)) {
+				$this->addLog("Resultat ecarte pour '".$candidate."' (hors du secteur ".$zip.") : '".$coords['display_name']."'", LOG_WARNING);
+				continue;
+			}
+			$this->addLog("Adresse trouvee sous une forme simplifiee : '".$candidate."'");
+			return $coords;
+		}
+
+		return null;
+	}
+
+	/**
+	 * Check that an address found from a simplified search is where the zip code says, so that a
+	 * street of another town having the same name is not taken for the right one.
+	 *
+	 * @param	string	$displayname	Address returned by the geocoder
+	 * @param	string	$zip			Zip code of the address searched
+	 * @param	string	$countrycode	ISO country code of the address searched
+	 * @return	bool
+	 */
+	protected function isSameArea($displayname, $zip, $countrycode)
+	{
+		if ($this->isFrenchZip($zip, $countrycode)) {
+			// Same department. Overseas ones share their first two digits (97): compare three.
+			$prefix = substr($zip, 0, substr($zip, 0, 2) === '97' ? 3 : 2);
+			return (bool) preg_match('/(^|, )'.$prefix.'\d{'.(5 - strlen($prefix)).'}(,|$)/', $displayname);
+		}
+
+		// Other countries: no generic rule to compare zip codes, only the exact one is accepted.
+		return stripos($displayname, $zip) !== false;
+	}
+
+	/**
 	 * Return the reference (origin) address to use: either the address configured in the
 	 * module setup (if filled in), or the address of the company ($mysoc), as set in
 	 * Home > Setup > Company/Organization.
@@ -156,10 +287,12 @@ class DistanceManager
 	 * given address is only ever sent to Nominatim once.
 	 *
 	 * @param	string	$addressString	Free text address to geocode
-	 * @return	array{lat:float,lon:float}|null		Coordinates, or null if not found/error
+	 * @return	array{lat:float,lon:float,display_name:string}|null		Coordinates, or null if not found/error
 	 */
 	public function geocode($addressString)
 	{
+		$this->geocoderUnreachable = false;
+
 		$addressString = trim($addressString);
 		if ($addressString === '') {
 			return null;
@@ -191,12 +324,20 @@ class DistanceManager
 		$resp = getURLContent($url, 'GET', '', 1, array('User-Agent: '.$useragent, 'Accept: application/json'), array('http', 'https'), 0, -1, 15, 15);
 
 		if (empty($resp['content'])) {
+			$this->geocoderUnreachable = true;
 			$this->addLog("Geocodage echoue (pas de reponse) pour '".$addressString."'", LOG_WARNING);
 			$this->distancedao->saveGeocode($addressString, null, null, '');
 			return null;
 		}
 
 		$data = json_decode($resp['content'], true);
+		if (!is_array($data) || isset($data['error'])) {
+			// Not a result list: error page of the server (quota exceeded, maintenance...).
+			$this->geocoderUnreachable = true;
+			$this->addLog("Geocodage echoue (reponse invalide) pour '".$addressString."'", LOG_WARNING);
+			$this->distancedao->saveGeocode($addressString, null, null, '');
+			return null;
+		}
 		if (empty($data) || empty($data[0]['lat']) || empty($data[0]['lon'])) {
 			$this->addLog("Adresse introuvable par le geocodeur : '".$addressString."'", LOG_WARNING);
 			$this->distancedao->saveGeocode($addressString, null, null, '');
@@ -209,7 +350,7 @@ class DistanceManager
 
 		$this->distancedao->saveGeocode($addressString, $lat, $lon, $displayname);
 
-		return array('lat' => $lat, 'lon' => $lon);
+		return array('lat' => $lat, 'lon' => $lon, 'display_name' => $displayname);
 	}
 
 	/**
@@ -309,14 +450,14 @@ class DistanceManager
 
 		$origin = $this->getOriginAddress();
 		$originString = $this->buildAddressString($origin['address'], $origin['zip'], $origin['town'], $origin['country_code']);
-		$originCoords = $this->geocode($originString);
+		$originCoords = $this->geocodeAddress($origin['address'], $origin['zip'], $origin['town'], $origin['country_code']);
 		if ($originCoords === null) {
 			$this->error = "Adresse de reference introuvable ('".$originString."')";
 			$this->addLog($this->error, LOG_ERR);
 			return -1;
 		}
 
-		$destCoords = $this->geocode($destAddress);
+		$destCoords = $this->geocodeAddress($object->address, $object->zip, $object->town, $object->country_code);
 		if ($destCoords === null) {
 			$this->addLog("Tiers #".$object->id." (".$object->name."): adresse introuvable par le geocodeur ('".$destAddress."').", LOG_WARNING);
 			foreach ($modesToCompute as $code => $modedef) {
