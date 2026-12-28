@@ -218,7 +218,7 @@ print '<tr class="oddeven"><td>'.$langs->trans("DistanceNominatimEmail").'</td><
 print '<input type="text" name="DISTANCE_NOMINATIM_EMAIL" class="minwidth300" value="'.dol_escape_htmltag(getDolGlobalString('DISTANCE_NOMINATIM_EMAIL')).'"> <span class="opacitymedium">('.$langs->trans("DistanceNominatimEmailHint").')</span>';
 print '</td></tr>';
 print '<tr class="oddeven"><td>'.$langs->trans("DistanceUserAgent").'</td><td>';
-print '<input type="text" name="DISTANCE_USER_AGENT" class="minwidth300" value="'.dol_escape_htmltag(getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.0')).'">';
+print '<input type="text" name="DISTANCE_USER_AGENT" class="minwidth300" value="'.dol_escape_htmltag(getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.1')).'">';
 print '</td></tr>';
 print '</table><br>';
 
