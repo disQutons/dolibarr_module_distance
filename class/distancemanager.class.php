@@ -289,9 +289,6 @@ class DistanceManager
 	 */
 	protected function routeOsrm($baseurl, $lat1, $lon1, $lat2, $lon2)
 	{
-		$baseurl = rtrim($baseurl, '/');
-		$url = $baseurl.'/'.$lon1.','.$lat1.';'.$lon2.','.$lat2.'?overview=false';
-
 		// Background jobs can chain a lot of requests: respect the limit of the public servers.
 		if ($this->background && strpos($baseurl, 'openstreetmap.de') !== false) {
 			if ($this->lastOsrmCall !== null) {
@@ -302,6 +299,9 @@ class DistanceManager
 			}
 			$this->lastOsrmCall = microtime(true);
 		}
+
+		$baseurl = rtrim($baseurl, '/');
+		$url = $baseurl.'/'.$lon1.','.$lat1.';'.$lon2.','.$lat2.'?overview=false';
 
 		$resp = getURLContent($url, 'GET', '', 1, array('Accept: application/json'), array('http', 'https'), 0, -1, 15, 15);
 		if (empty($resp['content'])) {
