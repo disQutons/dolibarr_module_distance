@@ -365,7 +365,7 @@ class DistanceManager
 		}
 
 		$this->lastNominatimCall = microtime(true);
-		$resp = getURLContent($url, 'GET', '', 1, array('User-Agent: '.$useragent, 'Accept: application/json'), array('http', 'https'), 0, -1, 15, 15);
+		$resp = $this->callService($url, array('User-Agent: '.$useragent, 'Accept: application/json'));
 
 		if (empty($resp['content'])) {
 			$this->geocoderUnreachable = true;
@@ -419,6 +419,59 @@ class DistanceManager
 	}
 
 	/**
+	 * Call a geocoding or routing server. The reason of a failure is added to the run log.
+	 *
+	 * @param	string		$url		URL to call
+	 * @param	string[]	$headers	HTTP headers
+	 * @return	array<string,mixed>		Result of getURLContent(), with an empty 'content' if the call failed
+	 */
+	protected function callService($url, $headers)
+	{
+		$resp = getURLContent($url, 'GET', '', 1, $headers, array('http', 'https'), $this->getLocalUrlMode($url), -1, 15, 15);
+
+		// Only the server is logged: the query string may hold the contact email.
+		$server = parse_url($url, PHP_URL_HOST);
+		if (!empty($resp['curl_error_no'])) {
+			// Also set when Dolibarr itself refuses the call, with its message as content.
+			$this->addLog("Appel du serveur '".$server."' impossible : ".$resp['curl_error_msg'], LOG_WARNING);
+			$resp['content'] = '';
+		} elseif (!empty($resp['http_code']) && $resp['http_code'] >= 400) {
+			$this->addLog("Le serveur '".$server."' a repondu avec le code HTTP ".$resp['http_code'], LOG_WARNING);
+		}
+
+		return $resp;
+	}
+
+	/**
+	 * Return the value of the $localurl parameter of getURLContent() to use for a server. By default
+	 * Dolibarr refuses to call local addresses (protection against SSRF): this is only lifted when
+	 * the server set up by the administrator is itself local. A public server therefore still
+	 * cannot redirect to the internal network.
+	 *
+	 * @param	string	$url	URL to call
+	 * @return	int				0 = external addresses only, 2 = external and local addresses
+	 */
+	protected function getLocalUrlMode($url)
+	{
+		$host = str_replace(array('[', ']'), '', (string) parse_url($url, PHP_URL_HOST));
+		if (in_array($host, array('localhost', 'localhost.domain', 'ip6-localhost', 'ip6-loopback'))) {
+			return 2;
+		}
+
+		$ip = gethostbyname($host);
+		if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+			return 0; // Unknown host
+		}
+		// Link-local range: no map server there, but the metadata of cloud hosting providers.
+		if (strpos($ip, '169.254.') === 0 || preg_match('/^fe[89ab][0-9a-f]:/i', $ip)) {
+			return 0;
+		}
+
+		// Same test as the one made by getURLContent()
+		return isIPAllowed($ip, 0) === '' ? 0 : 2;
+	}
+
+	/**
 	 * Call an OSRM server to get the road distance/duration between two points.
 	 *
 	 * @param	string	$baseurl	OSRM route endpoint, ex: https://routing.openstreetmap.de/routed-car/route/v1/driving
@@ -444,7 +497,7 @@ class DistanceManager
 		$baseurl = rtrim($baseurl, '/');
 		$url = $baseurl.'/'.$lon1.','.$lat1.';'.$lon2.','.$lat2.'?overview=false';
 
-		$resp = getURLContent($url, 'GET', '', 1, array('Accept: application/json'), array('http', 'https'), 0, -1, 15, 15);
+		$resp = $this->callService($url, array('Accept: application/json'));
 		if (empty($resp['content'])) {
 			return null;
 		}
