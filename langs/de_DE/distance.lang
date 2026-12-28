@@ -16,6 +16,16 @@ DistanceOriginTitle = Referenzadresse
 DistanceOriginDesc = Adresse, von der aus die Entfernungen berechnet werden. Lassen Sie das Feld leer, um die unter Start - Einstellungen - Unternehmen/Organisation konfigurierte Adresse des Unternehmens zu verwenden.
 DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
 
+DistanceEstablishmentsDesc = Berechnet die Entfernungen auch von jeder geöffneten Niederlassung mit angegebenem Ort (HR-Modul). Jeder Benutzer sieht die Entfernungen von seiner Niederlassung, die auf der Benutzerkarte ausgewählt wird; ohne Niederlassung wird die Referenzadresse verwendet. Beim Anlegen eines Geschäftspartners wird die Niederlassung des Benutzers sofort berechnet, die anderen im Hintergrund. Nach einer Adressänderung einer Niederlassung starten Sie die Massenberechnung für diese erneut.
+DistanceUseEstablishments = Nach Niederlassung berechnen
+DistanceEstablishmentsUsable = %s nutzbare Niederlassung(en)
+DistanceEstablishmentsNoCron = Das Modul Geplante Aufgaben ist nicht aktiviert: Die anderen Niederlassungen werden nicht im Hintergrund berechnet, sondern nur über die Massenberechnung oder die Schaltfläche zum Neuberechnen eines Geschäftspartners.
+DistanceOrigin = Ausgangspunkt
+DistanceAllOrigins = Alle (Referenzadresse und Niederlassungen)
+DistanceFrom = ab %s
+DistanceOthersInBackground = Die Entfernungen von den anderen Niederlassungen werden im Hintergrund neu berechnet.
+DistanceCronEstablishments = Distance: Berechnung der anderen Niederlassungen
+
 DistanceModesTitle = Verkehrsmittel
 DistanceModesDesc = Wählen Sie die zu berechnenden Verkehrsmittel sowie die Entfernungen, unter- und oberhalb derer sich die Berechnung eines Verkehrsmittels nicht lohnt (0 = keine Begrenzung). Die Schwellenwerte werden anhand der Luftlinie geprüft, bevor der Routenberechnungsdienst aufgerufen wird.
 DistanceMode = Verkehrsmittel

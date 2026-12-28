@@ -67,7 +67,7 @@ require_once '../class/distancemanager.class.php';
  */
 
 // Translations
-$langs->loadLangs(array("admin", "companies", "distance@distance"));
+$langs->loadLangs(array("admin", "companies", "hrm", "distance@distance"));
 
 $hookmanager->initHooks(array('distancesetup', 'globalsetup'));
 
@@ -95,6 +95,8 @@ if ($action == 'update' && !empty($user->admin)) {
 	dolibarr_set_const($db, 'DISTANCE_ORIGIN_TOWN', GETPOST('DISTANCE_ORIGIN_TOWN', 'alphanohtml'), 'chaine', 0, '', $conf->entity);
 	dolibarr_set_const($db, 'DISTANCE_ORIGIN_COUNTRY_CODE', GETPOST('DISTANCE_ORIGIN_COUNTRY_CODE', 'aZ09'), 'chaine', 0, '', $conf->entity);
 
+	dolibarr_set_const($db, 'DISTANCE_USE_ESTABLISHMENTS', GETPOST('DISTANCE_USE_ESTABLISHMENTS', 'aZ09') ? '1' : '0', 'chaine', 0, '', $conf->entity);
+
 	foreach (distanceGetModesDefinition() as $code => $modedef) {
 		$constprefix = 'DISTANCE_MODE_'.strtoupper($code);
 		dolibarr_set_const($db, $constprefix.'_ENABLED', GETPOST($constprefix.'_ENABLED', 'aZ09') ? '1' : '0', 'chaine', 0, '', $conf->entity);
@@ -117,6 +119,7 @@ if ($action == 'update' && !empty($user->admin)) {
 // stop the run and resume it later, which a single long PHP request cannot offer.
 $manager = new DistanceManager($db);
 $nbeligible = $manager->countEligibleThirdparties();
+$origins = distanceGetOrigins($db);
 
 
 /*
@@ -162,6 +165,20 @@ print '</td></tr>';
 
 print '<tr class="oddeven"><td>'.$langs->trans("Country").'</td><td>';
 print $form->select_country(getDolGlobalString('DISTANCE_ORIGIN_COUNTRY_CODE'), 'DISTANCE_ORIGIN_COUNTRY_CODE', '', 0, 'minwidth200', 'code');
+print '</td></tr>';
+print '</table><br>';
+
+// Establishments
+$nbestablishments = count(distanceGetEstablishments($db));
+print load_fiche_titre($langs->trans("Establishments"), '', '');
+print '<span class="opacitymedium">'.$langs->trans("DistanceEstablishmentsDesc").'</span><br><br>';
+print '<table class="noborder centpercent">';
+print '<tr class="oddeven"><td class="titlefieldcreate">'.$langs->trans("DistanceUseEstablishments").'</td><td>';
+print '<input type="checkbox" name="DISTANCE_USE_ESTABLISHMENTS" value="1"'.(getDolGlobalInt('DISTANCE_USE_ESTABLISHMENTS') ? ' checked' : '').'>';
+print ' <a href="'.DOL_URL_ROOT.'/hrm/admin/admin_establishment.php">'.$langs->trans("DistanceEstablishmentsUsable", $nbestablishments).'</a>';
+if (getDolGlobalInt('DISTANCE_USE_ESTABLISHMENTS') && !isModEnabled('cron')) {
+	print '<br>'.img_warning().' '.$langs->trans("DistanceEstablishmentsNoCron");
+}
 print '</td></tr>';
 print '</table><br>';
 
@@ -218,6 +235,11 @@ print load_fiche_titre($langs->trans("DistanceMassCalcTitle"), '', '');
 print '<span class="opacitymedium">'.$langs->trans("DistanceMassCalcDesc").'</span><br><br>';
 
 print '<div id="distance-masscalc">';
+if (count($origins) > 1) {
+	print $langs->trans("DistanceOrigin").' : ';
+	print Form::selectarray('distance-masscalc-origin', array(-1 => $langs->transnoentitiesnoconv("DistanceAllOrigins")) + $origins, -1, 0, 0, 0, '', 0, 0, 0, '', 'minwidth200');
+	print '<br><br>';
+}
 print '<label><input type="checkbox" id="distance-masscalc-force"> '.$langs->trans("DistanceMassCalcForce").'</label><br><br>';
 print '<input type="button" class="button" id="distance-masscalc-start" value="'.dol_escape_htmltag($langs->trans("DistanceMassCalcLaunch")).'">';
 print ' <input type="button" class="button butActionDelete" id="distance-masscalc-stop" value="'.dol_escape_htmltag($langs->trans("DistanceMassCalcStop")).'" style="display: none;">';
@@ -242,7 +264,12 @@ print '</div>';
 jQuery(document).ready(function () {
 	var ajaxUrl = <?php echo json_encode(dol_buildpath('/distance/distance_masscalc_ajax.php', 1)); ?>;
 	var token = <?php echo json_encode(newToken()); ?>;
-	var total = <?php echo (int) $nbeligible; ?>;
+	var nbeligible = <?php echo (int) $nbeligible; ?>;
+	var total = nbeligible;
+	var allorigins = <?php echo json_encode(array_keys($origins)); ?>;
+	var origins = [];	// Origins of the current run, processed one after the other
+	var originindex = 0;
+	var newrun = 0;
 	var batchsize = 5;
 	var running = false;
 	var cursor = 0;
@@ -284,6 +311,8 @@ jQuery(document).ready(function () {
 			token: token,
 			action: 'batch',
 			cursor: cursor,
+			origin: origins[originindex],
+			newrun: newrun,
 			batchsize: batchsize,
 			force: $('#distance-masscalc-force').is(':checked') ? 1 : 0
 		}, null, 'json').done(function (data) {
@@ -292,6 +321,7 @@ jQuery(document).ready(function () {
 				stopRun();
 				return;
 			}
+			newrun = 0;
 			cursor = data.cursor;
 			stats.nb_soc += data.nb_soc;
 			stats.nb_computed += data.nb_computed;
@@ -299,7 +329,10 @@ jQuery(document).ready(function () {
 			appendLog(data.log);
 			updateProgress();
 
-			if (data.done) {
+			if (data.done && originindex < origins.length - 1) {
+				originindex++;
+				cursor = 0;
+			} else if (data.done) {
 				appendLog([lbl.finished]);
 				stopRun();
 				return;
@@ -322,6 +355,11 @@ jQuery(document).ready(function () {
 		if (!confirm(<?php echo json_encode($langs->trans("DistanceMassCalcConfirm")); ?>)) {
 			return;
 		}
+		var chosen = parseInt($('#distance-masscalc-origin').val(), 10);
+		origins = chosen >= 0 ? [chosen] : allorigins;
+		originindex = 0;
+		total = nbeligible * origins.length;
+		newrun = 1;
 		running = true;
 		cursor = 0;
 		stats = {nb_soc: 0, nb_computed: 0, nb_error: 0};

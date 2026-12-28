@@ -123,6 +123,7 @@ class modDistance extends DolibarrModules
 				'data' => array(
 					'thirdpartycard',
 					'societedao',
+					'usercard',
 				),
 			),
 			/* END MODULEBUILDER HOOKSCONTEXTS */
@@ -267,20 +268,20 @@ class modDistance extends DolibarrModules
 		// unit_frequency must be 60 for minute, 3600 for hour, 86400 for day, 604800 for week
 		/* BEGIN MODULEBUILDER CRON */
 		$this->cronjobs = array(
-			//  0 => array(
-			//      'label' => 'MyJob label',
-			//      'jobtype' => 'method',
-			//      'class' => '/distance/class/myobject.class.php',
-			//      'objectname' => 'MyObject',
-			//      'method' => 'doScheduledJob',
-			//      'parameters' => '',
-			//      'comment' => 'Comment',
-			//      'frequency' => 2,
-			//      'unitfrequency' => 3600,
-			//      'status' => 0,
-			//      'test' => 'isModEnabled("distance")',
-			//      'priority' => 50,
-			//  ),
+			0 => array(
+				'label' => 'DistanceCronEstablishments:distance@distance',
+				'jobtype' => 'method',
+				'class' => '/distance/class/distancemanager.class.php',
+				'objectname' => 'DistanceManager',
+				'method' => 'completeEstablishments',
+				'parameters' => '120',
+				'comment' => 'Compute the distances from the other establishments. Parameter: maximum duration of a run, in seconds.',
+				'frequency' => 5,
+				'unitfrequency' => 60,
+				'status' => 1,
+				'test' => 'isModEnabled("distance")',
+				'priority' => 50,
+			),
 		);
 		/* END MODULEBUILDER CRON */
 		// Example: $this->cronjobs=array(

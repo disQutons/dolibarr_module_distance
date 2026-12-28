@@ -95,17 +95,23 @@ if ($batchsize < 1 || $batchsize > 50) {
 	$batchsize = 5;
 }
 $force = (bool) GETPOSTINT('force');
+$origin = GETPOSTINT('origin');
+if (!array_key_exists($origin, distanceGetOrigins($db))) {
+	http_response_code(400);
+	echo json_encode(array('error' => 'BadOrigin'));
+	exit;
+}
 
-// A cursor of 0 means a new run is starting: (re)start the rolling log file, which is never
-// kept longer than the last run on purpose.
-if ($cursor <= 0) {
+// (Re)start the rolling log file when a new run starts: it is never kept longer than the last run
+// on purpose. The cursor alone is not enough: it goes back to 0 for each origin.
+if (GETPOSTINT('newrun')) {
 	dol_mkdir(dirname($logfile));
 	file_put_contents($logfile, '');
 }
 
 $manager = new DistanceManager($db);
 set_time_limit(120);
-$result = $manager->massComputeBatch($cursor, $batchsize, $force);
+$result = $manager->massComputeBatch($cursor, $batchsize, $force, $origin);
 
 if (!empty($result['log'])) {
 	file_put_contents($logfile, implode("\n", $result['log'])."\n", FILE_APPEND);

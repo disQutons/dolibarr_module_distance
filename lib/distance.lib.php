@@ -88,6 +88,114 @@ function distanceGetEnabledModes()
 }
 
 /**
+ * Return the establishments (HRM module) distances can be computed from: the open ones of the
+ * current entity having at least a town.
+ *
+ * @param	DoliDB	$db		Database handler
+ * @return	array<int,array{label:string,address:string,zip:string,town:string,country_code:string}>	Indexed by id
+ */
+function distanceGetEstablishments($db)
+{
+	global $conf;
+	static $cache = array();	// By entity: the scheduled jobs may switch from one to another
+
+	if (isset($cache[$conf->entity])) {
+		return $cache[$conf->entity];
+	}
+
+	$sql = "SELECT e.rowid, e.label, e.address, e.zip, e.town, c.code as country_code";
+	$sql .= " FROM ".$db->prefix()."establishment as e";
+	$sql .= " LEFT JOIN ".$db->prefix()."c_country as c ON c.rowid = e.fk_country";
+	$sql .= " WHERE e.entity IN (".getEntity('establishment').")";
+	$sql .= " AND e.status = 1";
+	$sql .= " AND e.town IS NOT NULL AND e.town <> ''";
+	$sql .= " ORDER BY e.label ASC, e.rowid ASC";
+
+	$resql = $db->query($sql);
+	if (!$resql) {
+		dol_syslog('distanceGetEstablishments: '.$db->lasterror(), LOG_ERR);
+		return array();
+	}
+
+	$cache[$conf->entity] = array();
+	while ($obj = $db->fetch_object($resql)) {
+		$cache[$conf->entity][(int) $obj->rowid] = array(
+			'label' => (string) $obj->label,
+			'address' => (string) $obj->address,
+			'zip' => (string) $obj->zip,
+			'town' => (string) $obj->town,
+			'country_code' => (string) $obj->country_code,
+		);
+	}
+	$db->free($resql);
+
+	return $cache[$conf->entity];
+}
+
+/**
+ * Return every origin distances are computed from: the reference address (0) then, if the option
+ * is on, the establishments.
+ *
+ * @param	DoliDB	$db		Database handler
+ * @return	array<int,string>	Labels indexed by origin id
+ */
+function distanceGetOrigins($db)
+{
+	global $langs;
+
+	$langs->load('distance@distance');
+
+	$origins = array(0 => $langs->transnoentitiesnoconv('DistanceOriginTitle'));
+	if (getDolGlobalInt('DISTANCE_USE_ESTABLISHMENTS')) {
+		foreach (distanceGetEstablishments($db) as $id => $establishment) {
+			$origins[$id] = $establishment['label'];
+		}
+	}
+
+	return $origins;
+}
+
+/**
+ * Return the origin to use for a user: their establishment, or the reference address (0) when the
+ * option is off, or when they have no establishment or one that cannot be used (closed, no town).
+ *
+ * The native column llx_user.fk_establishment is read directly: the User class only handles it
+ * since Dolibarr 20.
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	User	$user	User
+ * @return	int
+ */
+function distanceGetUserEstablishment($db, $user)
+{
+	if (!getDolGlobalInt('DISTANCE_USE_ESTABLISHMENTS') || empty($user->id)) {
+		return 0;
+	}
+
+	$id = 0;
+	$resql = $db->query("SELECT fk_establishment FROM ".$db->prefix()."user WHERE rowid = ".((int) $user->id));
+	if ($resql) {
+		$obj = $db->fetch_object($resql);
+		$id = $obj ? (int) $obj->fk_establishment : 0;
+		$db->free($resql);
+	}
+
+	return array_key_exists($id, distanceGetOrigins($db)) ? $id : 0;
+}
+
+/**
+ * Tell if a user may change the establishment of a user (same rule as the native user card).
+ *
+ * @param	User	$user		User making the change
+ * @param	int		$userid		Id of the user modified
+ * @return	bool
+ */
+function distanceCanSetUserEstablishment($user, $userid)
+{
+	return !empty($user->admin) || $user->hasRight('user', $user->id == $userid ? 'self' : 'user', 'write');
+}
+
+/**
  * Format a duration in seconds into a short human readable string (ex: "45 min", "1h55").
  *
  * @param	int	$sec	Duration in seconds
@@ -128,9 +236,10 @@ function distanceFormatKm($meters)
  * Modes without a usable result are left out.
  *
  * @param	array<string,array<string,mixed>>	$rows	Rows indexed by mode, as returned by Distance::fetchByThirdparty()
+ * @param	string								$originlabel	Name of the establishment distances are computed from, if any
  * @return	string									HTML, empty if there is nothing to show
  */
-function distanceRenderSummaryLine($rows)
+function distanceRenderSummaryLine($rows, $originlabel = '')
 {
 	global $langs;
 
@@ -154,7 +263,12 @@ function distanceRenderSummaryLine($rows)
 			.'</span>';
 	}
 
-	return implode(' &nbsp;|&nbsp; ', $items);
+	$line = implode(' &nbsp;|&nbsp; ', $items);
+	if ($line !== '' && $originlabel !== '') {
+		$line .= ' <span class="opacitymedium">('.dol_escape_htmltag($langs->trans('DistanceFrom', $originlabel)).')</span>';
+	}
+
+	return $line;
 }
 
 /**

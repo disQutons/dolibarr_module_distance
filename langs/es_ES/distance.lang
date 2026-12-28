@@ -16,6 +16,16 @@ DistanceOriginTitle = Dirección de referencia
 DistanceOriginDesc = Dirección desde la que se calculan las distancias. Déjela vacía para utilizar la dirección de la empresa configurada en Inicio - Configuración - Empresa/Organización.
 DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
 
+DistanceEstablishmentsDesc = Calcula también las distancias desde cada establecimiento abierto con una población indicada (módulo RRHH). Cada usuario ve las distancias desde su establecimiento, que se elige en su ficha de usuario; sin establecimiento, se usa la dirección de referencia. Al crear un tercero, el establecimiento del usuario se calcula de inmediato y los demás en segundo plano. Tras cambiar la dirección de un establecimiento, vuelva a lanzar el cálculo masivo para este.
+DistanceUseEstablishments = Calcular por establecimiento
+DistanceEstablishmentsUsable = %s establecimiento(s) utilizable(s)
+DistanceEstablishmentsNoCron = El módulo Tareas programadas no está activado: los demás establecimientos no se calculan en segundo plano, solo mediante el cálculo masivo o el botón de recálculo de un tercero.
+DistanceOrigin = Punto de partida
+DistanceAllOrigins = Todos (dirección de referencia y establecimientos)
+DistanceFrom = desde %s
+DistanceOthersInBackground = Las distancias desde los demás establecimientos se recalcularán en segundo plano.
+DistanceCronEstablishments = Distance: cálculo de los demás establecimientos
+
 DistanceModesTitle = Modos de transporte
 DistanceModesDesc = Elija los modos de transporte que se calcularán, así como las distancias por debajo y por encima de las cuales no merece la pena calcular un modo determinado (0 = sin límite). Los umbrales se comprueban sobre la distancia en línea recta, antes de llamar al servicio de cálculo de rutas.
 DistanceMode = Modo

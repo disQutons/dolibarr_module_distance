@@ -18,6 +18,7 @@ create table llx_distance_distance
   rowid                     integer AUTO_INCREMENT PRIMARY KEY,
   entity                    integer DEFAULT 1 NOT NULL,
   fk_soc                    integer NOT NULL,
+  fk_establishment          integer DEFAULT 0 NOT NULL,                  -- origin of the computation: 0 = reference address, else id into llx_establishment
   mode                      varchar(10) NOT NULL,                        -- car, bike, foot, train, pt
   distance_m                double,                                      -- computed distance in meters
   duration_sec              integer,                                     -- computed duration in seconds

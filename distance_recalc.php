@@ -91,12 +91,15 @@ if ($result <= 0) {
 }
 
 $manager = new DistanceManager($db);
-$result = $manager->computeThirdparty($object, true); // force = manual recalculation always overwrites
+$result = $manager->computeThirdpartyForUser($object, $user, true); // force = manual recalculation always overwrites
 
 if ($result < 0) {
 	setEventMessages($manager->error, $manager->getLog(), 'errors');
 } else {
 	setEventMessages($langs->trans('DistanceRecalculated'), null);
+	if (isModEnabled('cron') && count(distanceGetOrigins($db)) > 1) {
+		setEventMessages($langs->trans('DistanceOthersInBackground'), null);
+	}
 }
 
 header('Location: '.DOL_URL_ROOT.'/societe/card.php?socid='.((int) $object->id));
