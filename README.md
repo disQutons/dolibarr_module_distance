@@ -6,6 +6,7 @@
 Module permettant de connaître la distance et le temps de trajet entre votre structure et chacun de vos tiers :
 - Calcul automatique par les moyens suivants : pied, vélo ou voiture (chaque mode pouvant être activé ou non)
 - Affichage sur une ligne, sur la fiche tiers et dans l'infobulle au survol d'un tiers : temps de trajet pour chaque mode, et kilomètres pour la voiture
+- Calcul possible depuis chaque établissement (module GRH) : chaque utilisateur voit les distances depuis le sien
 - Page récapitulative des distances de tous les tiers
 - Services gratuits basés sur OpenStreetMap : Nominatim pour le géocodage et OSRM pour les itinéraires, avec possibilité d'utiliser vos propres serveurs
 

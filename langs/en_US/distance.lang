@@ -16,6 +16,16 @@ DistanceOriginTitle = Reference address
 DistanceOriginDesc = Address distances are computed from. Leave empty to use the company address configured in Home - Setup - Company/Organization.
 DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
 
+DistanceEstablishmentsDesc = Also computes the distances from each open establishment having a town (HRM module). Each user sees the distances from their own establishment, to be chosen on their user card; without one, the reference address is used. When a thirdparty is created, the establishment of the user is computed at once and the other ones in the background. After changing the address of an establishment, launch the mass computation again for it.
+DistanceUseEstablishments = Compute by establishment
+DistanceEstablishmentsUsable = %s usable establishment(s)
+DistanceEstablishmentsNoCron = The Scheduled jobs module is not enabled: the other establishments are not computed in the background, only by the mass computation or the recalculate button of a thirdparty.
+DistanceOrigin = Starting point
+DistanceAllOrigins = All (reference address and establishments)
+DistanceFrom = from %s
+DistanceOthersInBackground = Distances from the other establishments will be recalculated in the background.
+DistanceCronEstablishments = Distance: computation of the other establishments
+
 DistanceModesTitle = Transport modes
 DistanceModesDesc = Choose which transport modes to compute, and the distances below and beyond which it is not worth computing a given mode (0 = no limit). The thresholds are checked on the straight-line distance, before calling the routing service.
 DistanceMode = Mode

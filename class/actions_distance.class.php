@@ -20,7 +20,8 @@
  * \ingroup distance
  * \brief   Hooks for the Distance module: adds the recalculate button and the distance/duration
  *          line to the thirdparty banner (context 'thirdpartycard'), and the distance/duration
- *          line to the thirdparty tooltip (context 'societedao').
+ *          line to the thirdparty tooltip (context 'societedao'). Also adds the establishment to
+ *          the user card (context 'usercard'): Dolibarr stores it but has no field to fill it in.
  */
 
 require_once __DIR__.'/distance.class.php';
@@ -73,7 +74,7 @@ class ActionsDistance
 	 */
 	public function formDolBanner($parameters, &$object, &$action)
 	{
-		global $db, $langs, $conf;
+		global $db, $langs, $conf, $user;
 
 		if ($parameters['currentcontext'] != 'thirdpartycard') {
 			return 0;
@@ -98,9 +99,11 @@ class ActionsDistance
 
 		// Distance/duration line, shown right after the address block.
 		$distancedao = new Distance($db);
-		$rows = $distancedao->fetchByThirdparty($object->id);
+		$originid = distanceGetUserEstablishment($db, $user);
+		$rows = $distancedao->fetchByThirdparty($object->id, $originid);
 		if (is_array($rows)) {
-			$line = distanceRenderSummaryLine($rows);
+			$origins = distanceGetOrigins($db);
+			$line = distanceRenderSummaryLine($rows, $originid > 0 ? $origins[$originid] : '');
 			if ($line !== '') {
 				$parameters['morehtmlref'] .= '<div class="refidno refaddress">'.$line.'</div>';
 			}
@@ -121,7 +124,7 @@ class ActionsDistance
 	 */
 	public function getTooltipContent($parameters, &$object, &$action)
 	{
-		global $db, $langs;
+		global $db, $langs, $user;
 
 		if (empty($object->id) || $object->element != 'societe') {
 			return 0;
@@ -137,13 +140,53 @@ class ActionsDistance
 		$langs->load('distance@distance');
 
 		$distancedao = new Distance($db);
-		$rows = $distancedao->fetchByThirdparty($object->id);
+		$originid = distanceGetUserEstablishment($db, $user);
+		$rows = $distancedao->fetchByThirdparty($object->id, $originid);
 		if (is_array($rows)) {
-			$line = distanceRenderSummaryLine($rows);
+			$origins = distanceGetOrigins($db);
+			$line = distanceRenderSummaryLine($rows, $originid > 0 ? $origins[$originid] : '');
 			if ($line !== '') {
 				$parameters['tooltipcontentarray'][$key] .= '<br>'.$line;
 			}
 		}
+
+		return 0;
+	}
+
+	/**
+	 * Hook 'formObjectOptions': shows the establishment on the user card, as a list in edit mode.
+	 * The value is saved by the USER_MODIFY trigger of the module.
+	 *
+	 * @param	array			$parameters		Hook parameters
+	 * @param	CommonObject	$object			Current object (User)
+	 * @param	string			$action			Current action code
+	 * @return	int
+	 */
+	public function formObjectOptions($parameters, &$object, &$action)
+	{
+		global $db, $langs, $user;
+
+		if (!in_array('usercard', explode(':', $parameters['context'])) || !getDolGlobalInt('DISTANCE_USE_ESTABLISHMENTS')) {
+			return 0;
+		}
+		if (empty($object->id) || $object->element != 'user') {
+			return 0;
+		}
+
+		$langs->loadLangs(array('hrm', 'distance@distance'));
+
+		$current = distanceGetUserEstablishment($db, $object);
+		$origins = distanceGetOrigins($db);
+		$origins[0] .= ' ('.$langs->transnoentitiesnoconv('Default').')';
+
+		$this->resprints = '<tr><td>'.$langs->trans('Establishment').'</td><td>';
+		if ($action == 'edit' && distanceCanSetUserEstablishment($user, $object->id)) {
+			require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
+			$this->resprints .= Form::selectarray('distance_fk_establishment', $origins, $current, 0, 0, 0, '', 0, 0, 0, '', 'minwidth200');
+		} else {
+			$this->resprints .= $current > 0 ? dol_escape_htmltag($origins[$current]) : '';
+		}
+		$this->resprints .= '</td></tr>';
 
 		return 0;
 	}

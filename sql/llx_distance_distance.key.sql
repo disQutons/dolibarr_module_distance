@@ -15,7 +15,11 @@
 
 
 -- BEGIN MODULEBUILDER INDEXES
-ALTER TABLE llx_distance_distance ADD UNIQUE INDEX uk_distance_distance_soc_mode(fk_soc, mode, entity);
+-- Tables created before fk_establishment was added (errors are ignored when already done)
+ALTER TABLE llx_distance_distance ADD COLUMN fk_establishment integer DEFAULT 0 NOT NULL;
+
 ALTER TABLE llx_distance_distance ADD INDEX idx_distance_distance_fk_soc(fk_soc);
+ALTER TABLE llx_distance_distance ADD UNIQUE INDEX uk_distance_distance_soc_mode_est(fk_soc, mode, entity, fk_establishment);
+ALTER TABLE llx_distance_distance DROP INDEX uk_distance_distance_soc_mode;
 ALTER TABLE llx_distance_distance ADD CONSTRAINT fk_distance_distance_fk_soc FOREIGN KEY (fk_soc) REFERENCES llx_societe (rowid);
 -- END MODULEBUILDER INDEXES

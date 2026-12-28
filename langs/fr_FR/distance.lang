@@ -16,6 +16,16 @@ DistanceOriginTitle = Adresse de référence
 DistanceOriginDesc = Adresse à partir de laquelle les distances sont calculées. Laissez vide pour utiliser l'adresse de la société configurée dans Accueil - Configuration - Entreprise/Organisation.
 DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
 
+DistanceEstablishmentsDesc = Calcule aussi les distances depuis chaque établissement ouvert ayant une ville renseignée (module GRH). Chaque utilisateur voit les distances depuis son établissement, à choisir sur sa fiche utilisateur ; sans établissement, l'adresse de référence est utilisée. À la création d'un tiers, l'établissement de l'utilisateur est calculé tout de suite et les autres en arrière-plan. Après un changement d'adresse d'un établissement, relancez le calcul en masse pour celui-ci.
+DistanceUseEstablishments = Calculer par établissement
+DistanceEstablishmentsUsable = %s établissement(s) utilisable(s)
+DistanceEstablishmentsNoCron = Le module Travaux planifiés n'est pas activé : les autres établissements ne sont pas calculés en arrière-plan, seulement par le calcul en masse ou le bouton de recalcul d'un tiers.
+DistanceOrigin = Point de départ
+DistanceAllOrigins = Tous (adresse de référence et établissements)
+DistanceFrom = depuis %s
+DistanceOthersInBackground = Les distances depuis les autres établissements seront recalculées en arrière-plan.
+DistanceCronEstablishments = Distance : calcul des autres établissements
+
 DistanceModesTitle = Modes de transport
 DistanceModesDesc = Choisissez les modes de transport à calculer, ainsi que les distances en-deçà et au-delà desquelles il n'est pas utile de calculer un mode donné (0 = pas de limite). Les seuils sont vérifiés sur la distance à vol d'oiseau, avant d'appeler le service de calcul d'itinéraire.
 DistanceMode = Mode

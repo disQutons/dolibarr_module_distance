@@ -23,7 +23,8 @@
 
 /**
  * Simple data access object for table llx_distance_distance.
- * One row = one couple (thirdparty, transport mode).
+ * One row = one triplet (thirdparty, transport mode, origin). The origin is either the reference
+ * address of the module (0) or a Dolibarr establishment (its id).
  */
 class Distance
 {
@@ -48,16 +49,18 @@ class Distance
 	/**
 	 * Return all computed rows (indexed by mode) for a given thirdparty.
 	 *
-	 * @param	int		$fk_soc		Id of thirdparty
+	 * @param	int		$fk_soc				Id of thirdparty
+	 * @param	int		$fk_establishment	Origin: 0 = reference address, else id of establishment
 	 * @return	array<string,array<string,mixed>>|int		Array indexed by mode, or -1 if error
 	 */
-	public function fetchByThirdparty($fk_soc)
+	public function fetchByThirdparty($fk_soc, $fk_establishment = 0)
 	{
 		$result = array();
 
 		$sql = "SELECT rowid, mode, distance_m, duration_sec, status, error_msg, date_calcul";
 		$sql .= " FROM ".$this->db->prefix()."distance_distance";
 		$sql .= " WHERE fk_soc = ".((int) $fk_soc);
+		$sql .= " AND fk_establishment = ".((int) $fk_establishment);
 		$sql .= " AND entity = ".((int) getEntity('distance_distance'));
 
 		$resql = $this->db->query($sql);
@@ -88,13 +91,15 @@ class Distance
 	 *
 	 * @param	int		$fk_soc		Id of thirdparty
 	 * @param	string	$mode		Transport mode code
+	 * @param	int		$fk_establishment	Origin: 0 = reference address, else id of establishment
 	 * @return	bool
 	 */
-	public function alreadyComputed($fk_soc, $mode)
+	public function alreadyComputed($fk_soc, $mode, $fk_establishment = 0)
 	{
 		$sql = "SELECT rowid FROM ".$this->db->prefix()."distance_distance";
 		$sql .= " WHERE fk_soc = ".((int) $fk_soc);
 		$sql .= " AND mode = '".$this->db->escape($mode)."'";
+		$sql .= " AND fk_establishment = ".((int) $fk_establishment);
 		$sql .= " AND entity = ".((int) getEntity('distance_distance'));
 
 		$resql = $this->db->query($sql);
@@ -116,9 +121,10 @@ class Distance
 	 * @param	int|null	$duration_sec	Duration in seconds, or null
 	 * @param	string		$status			ok, skipped, notfound, error
 	 * @param	string		$error_msg		Optional error message
+	 * @param	int			$fk_establishment	Origin: 0 = reference address, else id of establishment
 	 * @return	int			1 if OK, -1 if error
 	 */
-	public function save($fk_soc, $mode, $distance_m, $duration_sec, $status, $error_msg = '')
+	public function save($fk_soc, $mode, $distance_m, $duration_sec, $status, $error_msg = '', $fk_establishment = 0)
 	{
 		$now = dol_now();
 		$entity = (int) getEntity('distance_distance');
@@ -126,6 +132,7 @@ class Distance
 		$sql = "SELECT rowid FROM ".$this->db->prefix()."distance_distance";
 		$sql .= " WHERE fk_soc = ".((int) $fk_soc);
 		$sql .= " AND mode = '".$this->db->escape($mode)."'";
+		$sql .= " AND fk_establishment = ".((int) $fk_establishment);
 		$sql .= " AND entity = ".$entity;
 
 		$resql = $this->db->query($sql);
@@ -148,10 +155,11 @@ class Distance
 			$res = $this->db->query($sqlup);
 		} else {
 			$sqlin = "INSERT INTO ".$this->db->prefix()."distance_distance";
-			$sqlin .= " (entity, fk_soc, mode, distance_m, duration_sec, status, error_msg, date_calcul)";
+			$sqlin .= " (entity, fk_soc, fk_establishment, mode, distance_m, duration_sec, status, error_msg, date_calcul)";
 			$sqlin .= " VALUES (";
 			$sqlin .= $entity.",";
 			$sqlin .= ((int) $fk_soc).",";
+			$sqlin .= ((int) $fk_establishment).",";
 			$sqlin .= "'".$this->db->escape($mode)."',";
 			$sqlin .= (is_null($distance_m) ? "NULL" : (float) $distance_m).",";
 			$sqlin .= (is_null($duration_sec) ? "NULL" : (int) $duration_sec).",";
@@ -190,6 +198,52 @@ class Distance
 		}
 
 		return 1;
+	}
+
+	/**
+	 * Delete the rows of a thirdparty computed from every origin but one, because they are outdated.
+	 *
+	 * @param	int		$fk_soc				Id of thirdparty
+	 * @param	int		$fk_establishment	Origin to keep: 0 = reference address, else id of establishment
+	 * @return	int		1 if OK, -1 if error
+	 */
+	public function deleteOtherOrigins($fk_soc, $fk_establishment)
+	{
+		$sql = "DELETE FROM ".$this->db->prefix()."distance_distance";
+		$sql .= " WHERE fk_soc = ".((int) $fk_soc);
+		$sql .= " AND fk_establishment <> ".((int) $fk_establishment);
+		$sql .= " AND entity = ".((int) getEntity('distance_distance'));
+
+		if (!$this->db->query($sql)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+
+		return 1;
+	}
+
+	/**
+	 * Tell if the address of a thirdparty is already known to be unknown to the geocoder, from a
+	 * computation made for another origin.
+	 *
+	 * @param	int		$fk_soc		Id of thirdparty
+	 * @return	bool
+	 */
+	public function isKnownNotFound($fk_soc)
+	{
+		$sql = "SELECT rowid FROM ".$this->db->prefix()."distance_distance";
+		$sql .= " WHERE fk_soc = ".((int) $fk_soc);
+		$sql .= " AND status = 'notfound'";
+		$sql .= " AND entity = ".((int) getEntity('distance_distance'));
+
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			return false;
+		}
+		$found = ($this->db->num_rows($resql) > 0);
+		$this->db->free($resql);
+
+		return $found;
 	}
 
 	/**

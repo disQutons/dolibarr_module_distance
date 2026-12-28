@@ -16,6 +16,16 @@ DistanceOriginTitle = Indirizzo di riferimento
 DistanceOriginDesc = Indirizzo a partire dal quale vengono calcolate le distanze. Lasciate vuoto per utilizzare l'indirizzo dell'azienda configurato in Home - Impostazioni - Società/Organizzazione.
 DistanceOriginAddressPlaceholder = 15 quai Ernest Renaud, 44100 Nantes, France
 
+DistanceEstablishmentsDesc = Calcola le distanze anche da ogni sede aperta con una città indicata (modulo Risorse umane). Ogni utente vede le distanze dalla propria sede, da scegliere nella scheda utente; senza sede, viene usato l'indirizzo di riferimento. Alla creazione di un soggetto terzo, la sede dell'utente viene calcolata subito e le altre in background. Dopo aver cambiato l'indirizzo di una sede, rilanciate il calcolo di massa per quella sede.
+DistanceUseEstablishments = Calcolare per sede
+DistanceEstablishmentsUsable = %s sede/i utilizzabile/i
+DistanceEstablishmentsNoCron = Il modulo Processi pianificati non è attivato: le altre sedi non vengono calcolate in background, ma solo con il calcolo di massa o il pulsante di ricalcolo di un soggetto terzo.
+DistanceOrigin = Punto di partenza
+DistanceAllOrigins = Tutti (indirizzo di riferimento e sedi)
+DistanceFrom = da %s
+DistanceOthersInBackground = Le distanze dalle altre sedi saranno ricalcolate in background.
+DistanceCronEstablishments = Distance: calcolo delle altre sedi
+
 DistanceModesTitle = Mezzi di trasporto
 DistanceModesDesc = Scegliete i mezzi di trasporto da calcolare e le distanze al di sotto e al di sopra delle quali non è utile calcolare un determinato mezzo (0 = nessun limite). Le soglie vengono verificate sulla distanza in linea d'aria, prima di chiamare il servizio di calcolo dei percorsi.
 DistanceMode = Mezzo

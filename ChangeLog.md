@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Compute the distances from each establishment (HRM module) and show the ones of the establishment of the user. Disable then enable the module to update the database.
 - Thirdparty card: show the road distance next to the car duration.
 - Geocoding: when an address is unknown as typed (PO box, Cedex, several lines, "1, street"...), try simplified versions of it.
 - Thirdparty tooltip: show the same distance/duration line. Disable then enable the module to activate it.
