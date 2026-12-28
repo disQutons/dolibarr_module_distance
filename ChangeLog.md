@@ -7,6 +7,7 @@
 - Geocoding: when an address is unknown as typed (PO box, Cedex, several lines, "1, street"...), try simplified versions of it.
 - Thirdparty tooltip: show the same distance/duration line. Disable then enable the module to activate it.
 - Allow Nominatim and OSRM servers hosted on the local network, and log why a call to a server failed.
+- Setup: fix the country of the reference address, lost or saved with the wrong code.
 - Add Spanish, Italian and German translations.
 - Remove the usage statistics ping sent on module activation.
 - Group the module in a dedicated "Modules disQutons" family on the modules setup page.
