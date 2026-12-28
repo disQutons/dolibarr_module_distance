@@ -196,13 +196,13 @@ class Distance
 	 * Look up (and cache) the geocoding of a normalized address string.
 	 *
 	 * @param	string	$addressKey		Normalized address string used as cache key
-	 * @return	array{lat:float,lon:float}|null	Cached coordinates or null if not cached
+	 * @return	array{lat:float,lon:float,display_name:string}|null	Cached coordinates or null if not cached
 	 */
 	public function getCachedGeocode($addressKey)
 	{
 		$hash = sha1(mb_strtolower(trim($addressKey)));
 
-		$sql = "SELECT lat, lon FROM ".$this->db->prefix()."distance_geocache";
+		$sql = "SELECT lat, lon, display_name FROM ".$this->db->prefix()."distance_geocache";
 		$sql .= " WHERE address_hash = '".$this->db->escape($hash)."'";
 
 		$resql = $this->db->query($sql);
@@ -216,7 +216,7 @@ class Distance
 			return null;
 		}
 
-		return array('lat' => (float) $obj->lat, 'lon' => (float) $obj->lon);
+		return array('lat' => (float) $obj->lat, 'lon' => (float) $obj->lon, 'display_name' => (string) $obj->display_name);
 	}
 
 	/**
