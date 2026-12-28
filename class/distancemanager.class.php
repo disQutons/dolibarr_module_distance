@@ -314,6 +314,14 @@ class DistanceManager
 		$zip = getDolGlobalString('DISTANCE_ORIGIN_ZIP');
 		$town = getDolGlobalString('DISTANCE_ORIGIN_TOWN');
 		$countrycode = getDolGlobalString('DISTANCE_ORIGIN_COUNTRY_CODE');
+		if (strlen($countrycode) == 3) {
+			// The setup page used to store the 3 letters code (FRA) instead of the 2 letters one (FR).
+			$resql = $this->db->query("SELECT code FROM ".$this->db->prefix()."c_country WHERE code_iso = '".$this->db->escape($countrycode)."'");
+			$obj = $resql ? $this->db->fetch_object($resql) : null;
+			if ($obj) {
+				$countrycode = $obj->code;
+			}
+		}
 
 		if ($address === '' && $town === '') {
 			// No override configured: fall back to the company address

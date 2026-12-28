@@ -164,7 +164,7 @@ print '<input type="text" name="DISTANCE_ORIGIN_TOWN" class="minwidth200" value=
 print '</td></tr>';
 
 print '<tr class="oddeven"><td>'.$langs->trans("Country").'</td><td>';
-print $form->select_country(getDolGlobalString('DISTANCE_ORIGIN_COUNTRY_CODE'), 'DISTANCE_ORIGIN_COUNTRY_CODE', '', 0, 'minwidth200', 'code');
+print $form->select_country(getDolGlobalString('DISTANCE_ORIGIN_COUNTRY_CODE'), 'DISTANCE_ORIGIN_COUNTRY_CODE', '', 0, 'minwidth200', 'code2');
 print '</td></tr>';
 print '</table><br>';
 
