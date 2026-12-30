@@ -75,3 +75,31 @@ DistanceAboutPage = Pagina informazioni di Distanza
 # Top menu page
 #
 DistanceArea = Distanza
+
+#
+# Messages and run log
+#
+ModulesDisQutons = Moduli disQutons
+DistanceBadRequest = Richiesta non valida o token scaduto
+DistanceThirdpartyWithoutId = Il soggetto terzo non ha un identificativo
+DistanceNoAddress = nessun indirizzo, calcolo ignorato
+DistanceAddressNotFound = Indirizzo non trovato
+DistanceOriginNotFound = Indirizzo di riferimento non trovato: '%s'
+DistanceBelowMinKm = Distanza in linea d'aria (%s km) inferiore alla soglia minima (%s km)
+DistanceAboveMaxKm = Distanza in linea d'aria (%s km) superiore alla soglia massima (%s km)
+DistanceRouteFailed = Calcolo del percorso non riuscito
+DistanceLogThirdparty = Soggetto terzo #%s (%s): %s
+DistanceLogThirdpartyMode = Soggetto terzo #%s (%s), %s: %s
+DistanceLogResultDiscarded = Risultato scartato per '%s' (fuori dalla zona %s): '%s'
+DistanceLogSimplifiedAddress = Indirizzo trovato in forma semplificata: '%s'
+DistanceLogGeocodingNoResponse = Geocodifica non riuscita (nessuna risposta) per '%s'
+DistanceLogGeocodingInvalid = Geocodifica non riuscita (risposta non valida) per '%s'
+DistanceLogGeocodingNotFound = Indirizzo sconosciuto al geocodificatore: '%s'
+DistanceLogServerUnreachable = Chiamata al server '%s' non riuscita: %s
+DistanceLogServerHttpCode = Il server '%s' ha risposto con il codice HTTP %s
+DistanceLogSqlError = Errore SQL durante la selezione dei soggetti terzi: %s
+DistanceMassCalcServerError = Errore: %s. Elaborazione interrotta.
+DistanceMassCalcInvalidResponse = risposta non valida
+DistanceCronNothingToDo = Niente da fare
+DistanceCronResult = %s calcolo/i
+DistanceCronResultPartial = %s calcolo/i, continua alla prossima esecuzione

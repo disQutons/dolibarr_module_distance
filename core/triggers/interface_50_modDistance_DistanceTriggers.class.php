@@ -41,7 +41,7 @@ class InterfaceDistanceTriggers extends DolibarrTriggers
 		$this->name = preg_replace('/^Interface/i', '', get_class($this));
 		$this->family = "distance";
 		$this->description = "Triggers of the Distance module: compute the distance/duration from the company to a thirdparty when it is created or modified";
-		$this->version = self::VERSIONS['dev'];
+		$this->version = '1.2';
 		$this->picto = 'far fa-map';
 	}
 

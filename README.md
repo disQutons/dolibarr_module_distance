@@ -10,6 +10,18 @@ Module permettant de connaître la distance et le temps de trajet entre votre st
 - Page récapitulative des distances de tous les tiers
 - Services gratuits basés sur OpenStreetMap : Nominatim pour le géocodage et OSRM pour les itinéraires, avec possibilité d'utiliser vos propres serveurs
 
+## Données envoyées à l'extérieur
+Le module n'envoie **aucune statistique d'utilisation**. Il contacte uniquement les deux services nécessaires au calcul, dont les adresses sont modifiables dans la configuration :
+- **Géocodage (Nominatim)** : l'adresse du tiers (rue, code postal, ville, pays), celle de votre structure ou de l'établissement, et l'e-mail de contact si vous l'avez renseigné. Le nom du tiers n'est pas envoyé.
+- **Itinéraires (OSRM)** : les coordonnées GPS de départ et d'arrivée.
+
+Chaque requête comporte aussi, comme tout appel web, l'adresse IP de votre serveur ; celles vers Nominatim portent le User-Agent configuré.
+
+Ces appels ont lieu à la création ou à la modification d'un tiers dont les distances ne sont pas encore calculées, lors d'un recalcul manuel, d'un calcul en masse ou de la tâche planifiée des établissements. Les adresses déjà trouvées sont conservées dans Dolibarr et ne sont pas redemandées. Pour qu'aucune donnée ne parte vers des serveurs publics, indiquez vos propres serveurs Nominatim et OSRM.
+
+## Compatibilité
+Dolibarr 20 à 24 (testé sur chacune de ces versions), PHP 7.1 minimum.
+
 ## Installation
 Vous pouvez copier ces fichiers directement dans le dossier custom/distance de votre Dolibarr. Vous pouvez également télécharger la dernière release disponible sur Dolistore
 

@@ -245,6 +245,10 @@ class DistanceManager
 	 */
 	public function geocodeAddress($address, $zip, $town, $countrycode = '')
 	{
+		global $langs;
+
+		$langs->load('distance@distance');
+
 		$zip = trim((string) $zip);
 
 		foreach ($this->buildAddressCandidates($address, $zip, $town, $countrycode) as $i => $candidate) {
@@ -259,10 +263,10 @@ class DistanceManager
 				return $coords;
 			}
 			if ($zip !== '' && !$this->isSameArea($coords['display_name'], $zip, $countrycode)) {
-				$this->addLog("Resultat ecarte pour '".$candidate."' (hors du secteur ".$zip.") : '".$coords['display_name']."'", LOG_WARNING);
+				$this->addLog($langs->transnoentitiesnoconv('DistanceLogResultDiscarded', $candidate, $zip, $coords['display_name']), LOG_WARNING);
 				continue;
 			}
-			$this->addLog("Adresse trouvee sous une forme simplifiee : '".$candidate."'");
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogSimplifiedAddress', $candidate));
 			return $coords;
 		}
 
@@ -343,6 +347,10 @@ class DistanceManager
 	 */
 	public function geocode($addressString)
 	{
+		global $langs;
+
+		$langs->load('distance@distance');
+
 		$this->geocoderUnreachable = false;
 
 		$addressString = trim($addressString);
@@ -365,7 +373,7 @@ class DistanceManager
 
 		$baseurl = rtrim(getDolGlobalString('DISTANCE_NOMINATIM_URL', 'https://nominatim.openstreetmap.org'), '/');
 		$email = getDolGlobalString('DISTANCE_NOMINATIM_EMAIL');
-		$useragent = getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.1');
+		$useragent = getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.2');
 
 		$url = $baseurl.'/search?format=json&limit=1&q='.urlencode($addressString);
 		if ($email !== '') {
@@ -377,7 +385,7 @@ class DistanceManager
 
 		if (empty($resp['content'])) {
 			$this->geocoderUnreachable = true;
-			$this->addLog("Geocodage echoue (pas de reponse) pour '".$addressString."'", LOG_WARNING);
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogGeocodingNoResponse', $addressString), LOG_WARNING);
 			$this->distancedao->saveGeocode($addressString, null, null, '');
 			return null;
 		}
@@ -386,12 +394,12 @@ class DistanceManager
 		if (!is_array($data) || isset($data['error'])) {
 			// Not a result list: error page of the server (quota exceeded, maintenance...).
 			$this->geocoderUnreachable = true;
-			$this->addLog("Geocodage echoue (reponse invalide) pour '".$addressString."'", LOG_WARNING);
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogGeocodingInvalid', $addressString), LOG_WARNING);
 			$this->distancedao->saveGeocode($addressString, null, null, '');
 			return null;
 		}
 		if (empty($data) || empty($data[0]['lat']) || empty($data[0]['lon'])) {
-			$this->addLog("Adresse introuvable par le geocodeur : '".$addressString."'", LOG_WARNING);
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogGeocodingNotFound', $addressString), LOG_WARNING);
 			$this->distancedao->saveGeocode($addressString, null, null, '');
 			return null;
 		}
@@ -435,16 +443,20 @@ class DistanceManager
 	 */
 	protected function callService($url, $headers)
 	{
+		global $langs;
+
+		$langs->load('distance@distance');
+
 		$resp = getURLContent($url, 'GET', '', 1, $headers, array('http', 'https'), $this->getLocalUrlMode($url), -1, 15, 15);
 
 		// Only the server is logged: the query string may hold the contact email.
 		$server = parse_url($url, PHP_URL_HOST);
 		if (!empty($resp['curl_error_no'])) {
 			// Also set when Dolibarr itself refuses the call, with its message as content.
-			$this->addLog("Appel du serveur '".$server."' impossible : ".$resp['curl_error_msg'], LOG_WARNING);
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogServerUnreachable', $server, $resp['curl_error_msg']), LOG_WARNING);
 			$resp['content'] = '';
 		} elseif (!empty($resp['http_code']) && $resp['http_code'] >= 400) {
-			$this->addLog("Le serveur '".$server."' a repondu avec le code HTTP ".$resp['http_code'], LOG_WARNING);
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogServerHttpCode', $server, $resp['http_code']), LOG_WARNING);
 		}
 
 		return $resp;
@@ -537,14 +549,18 @@ class DistanceManager
 	 */
 	public function computeThirdparty($object, $force = false, $fk_establishment = 0)
 	{
+		global $langs;
+
+		$langs->load('distance@distance');
+
 		if (empty($object->id)) {
-			$this->error = 'Thirdparty has no id';
+			$this->error = $langs->transnoentitiesnoconv('DistanceThirdpartyWithoutId');
 			return -1;
 		}
 
 		$destAddress = $this->buildAddressString($object->address, $object->zip, $object->town, $object->country_code);
 		if (trim($destAddress) === '') {
-			$this->addLog("Tiers #".$object->id." (".$object->name."): pas d'adresse, calcul ignore.");
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogThirdparty', $object->id, $object->name, $langs->transnoentitiesnoconv('DistanceNoAddress')));
 			return 0;
 		}
 
@@ -568,7 +584,7 @@ class DistanceManager
 		// The address was not found from another origin: no need to ask the geocoder again.
 		if (!$force && $this->reuseNotFound && $this->distancedao->isKnownNotFound($object->id)) {
 			foreach ($modesToCompute as $code => $modedef) {
-				$this->distancedao->save($object->id, $code, null, null, 'notfound', 'Adresse introuvable', $fk_establishment);
+				$this->distancedao->save($object->id, $code, null, null, 'notfound', $langs->transnoentitiesnoconv('DistanceAddressNotFound'), $fk_establishment);
 			}
 			return count($modesToCompute);
 		}
@@ -577,16 +593,16 @@ class DistanceManager
 		$originString = $this->buildAddressString($origin['address'], $origin['zip'], $origin['town'], $origin['country_code']);
 		$originCoords = $this->geocodeAddress($origin['address'], $origin['zip'], $origin['town'], $origin['country_code']);
 		if ($originCoords === null) {
-			$this->error = "Adresse de reference introuvable ('".$originString."')";
+			$this->error = $langs->transnoentitiesnoconv('DistanceOriginNotFound', $originString);
 			$this->addLog($this->error, LOG_ERR);
 			return -1;
 		}
 
 		$destCoords = $this->geocodeAddress($object->address, $object->zip, $object->town, $object->country_code);
 		if ($destCoords === null) {
-			$this->addLog("Tiers #".$object->id." (".$object->name."): adresse introuvable par le geocodeur ('".$destAddress."').", LOG_WARNING);
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogThirdparty', $object->id, $object->name, $langs->transnoentitiesnoconv('DistanceLogGeocodingNotFound', $destAddress)), LOG_WARNING);
 			foreach ($modesToCompute as $code => $modedef) {
-				$this->distancedao->save($object->id, $code, null, null, 'notfound', 'Adresse introuvable', $fk_establishment);
+				$this->distancedao->save($object->id, $code, null, null, 'notfound', $langs->transnoentitiesnoconv('DistanceAddressNotFound'), $fk_establishment);
 			}
 			return count($modesToCompute);
 		}
@@ -597,16 +613,19 @@ class DistanceManager
 		foreach ($modesToCompute as $code => $modedef) {
 			$minkm = (float) $modedef['minkm'];
 			$maxkm = (float) $modedef['maxkm'];
+			$modelabel = $langs->transnoentitiesnoconv($modedef['label']);
 
 			if ($minkm > 0 && $straightKm < $minkm) {
-				$this->distancedao->save($object->id, $code, $straightKm * 1000, null, 'skipped', 'Distance a vol d\'oiseau ('.round($straightKm, 1).' km) inferieure au seuil minimum ('.$minkm.' km)', $fk_establishment);
-				$this->addLog("Tiers #".$object->id." (".$object->name."): mode '".$code."' ignore (".round($straightKm, 1)." km < seuil min ".$minkm." km).");
+				$message = $langs->transnoentitiesnoconv('DistanceBelowMinKm', round($straightKm, 1), $minkm);
+				$this->distancedao->save($object->id, $code, $straightKm * 1000, null, 'skipped', $message, $fk_establishment);
+				$this->addLog($langs->transnoentitiesnoconv('DistanceLogThirdpartyMode', $object->id, $object->name, $modelabel, $message));
 				$nbcomputed++;
 				continue;
 			}
 			if ($maxkm > 0 && $straightKm > $maxkm) {
-				$this->distancedao->save($object->id, $code, $straightKm * 1000, null, 'skipped', 'Distance a vol d\'oiseau ('.round($straightKm, 1).' km) superieure au seuil maximum ('.$maxkm.' km)', $fk_establishment);
-				$this->addLog("Tiers #".$object->id." (".$object->name."): mode '".$code."' ignore (".round($straightKm, 1)." km > seuil max ".$maxkm." km).");
+				$message = $langs->transnoentitiesnoconv('DistanceAboveMaxKm', round($straightKm, 1), $maxkm);
+				$this->distancedao->save($object->id, $code, $straightKm * 1000, null, 'skipped', $message, $fk_establishment);
+				$this->addLog($langs->transnoentitiesnoconv('DistanceLogThirdpartyMode', $object->id, $object->name, $modelabel, $message));
 				$nbcomputed++;
 				continue;
 			}
@@ -617,11 +636,12 @@ class DistanceManager
 			}
 
 			if ($route === null) {
-				$this->distancedao->save($object->id, $code, null, null, 'error', 'Echec du calcul d\'itineraire', $fk_establishment);
-				$this->addLog("Tiers #".$object->id." (".$object->name."): echec du calcul d'itineraire pour le mode '".$code."'.", LOG_WARNING);
+				$message = $langs->transnoentitiesnoconv('DistanceRouteFailed');
+				$this->distancedao->save($object->id, $code, null, null, 'error', $message, $fk_establishment);
+				$this->addLog($langs->transnoentitiesnoconv('DistanceLogThirdpartyMode', $object->id, $object->name, $modelabel, $message), LOG_WARNING);
 			} else {
 				$this->distancedao->save($object->id, $code, $route['distance_m'], $route['duration_sec'], 'ok', '', $fk_establishment);
-				$this->addLog("Tiers #".$object->id." (".$object->name."): mode '".$code."' -> ".round($route['distance_m'] / 1000, 1)." km / ".$route['duration_sec']." s.");
+				$this->addLog($langs->transnoentitiesnoconv('DistanceLogThirdpartyMode', $object->id, $object->name, $modelabel, distanceFormatKm($route['distance_m']).' / '.distanceFormatDuration($route['duration_sec'])));
 			}
 			$nbcomputed++;
 		}
@@ -674,12 +694,16 @@ class DistanceManager
 	{
 		require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
 
+		global $langs;
+
+		$langs->load('distance@distance');
+
 		$this->output = '';
 		$this->error = '';
 
 		$modes = distanceGetEnabledModes();
 		if (!getDolGlobalInt('DISTANCE_USE_ESTABLISHMENTS') || empty($modes)) {
-			$this->output = 'Nothing to do';
+			$this->output = $langs->transnoentitiesnoconv('DistanceCronNothingToDo');
 			return 0;
 		}
 
@@ -741,7 +765,7 @@ class DistanceManager
 
 		$this->background = false;
 		$this->reuseNotFound = false;
-		$this->output = $nbcomputed.' computation(s)'.($timeout ? ', to be continued in the next run' : '');
+		$this->output = $langs->transnoentitiesnoconv($timeout ? 'DistanceCronResultPartial' : 'DistanceCronResult', $nbcomputed);
 		if (!empty($errors)) {
 			$this->error = implode("\n", $errors);
 			$this->output .= "\n".$this->error;
@@ -801,6 +825,10 @@ class DistanceManager
 	 */
 	public function massComputeBatch($cursor, $batchsize, $force = false, $fk_establishment = 0)
 	{
+		global $langs;
+
+		$langs->load('distance@distance');
+
 		require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
 
 		$stats = array('cursor' => (int) $cursor, 'done' => false, 'nb_soc' => 0, 'nb_computed' => 0, 'nb_error' => 0, 'log' => array());
@@ -814,7 +842,7 @@ class DistanceManager
 		$resql = $this->db->query($sql);
 		if (!$resql) {
 			$this->error = $this->db->lasterror();
-			$this->addLog('Erreur SQL lors de la selection des tiers : '.$this->error, LOG_ERR);
+			$this->addLog($langs->transnoentitiesnoconv('DistanceLogSqlError', $this->error), LOG_ERR);
 			$stats['log'] = $this->getLog();
 			return $stats;
 		}

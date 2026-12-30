@@ -69,7 +69,7 @@ require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
 $langs->loadLangs(array("companies", "distance@distance"));
 
 if (!isModEnabled('distance')) {
-	accessforbidden('Module not enabled');
+	accessforbidden();
 }
 if (!$user->hasRight('societe', 'lire')) {
 	accessforbidden();
@@ -109,7 +109,8 @@ if (count($origins) > 1) {
 
 $modes = distanceGetModesDefinition();
 
-$sql = "SELECT s.rowid, s.nom, s.address, s.zip, s.town";
+$sql = "SELECT s.rowid, s.nom, s.name_alias, s.address, s.zip, s.town, s.email, s.phone,";
+$sql .= " s.client, s.fournisseur, s.code_client, s.code_fournisseur, s.canvas, s.status, s.entity";
 $sql .= " FROM ".MAIN_DB_PREFIX."societe as s";
 $sql .= " WHERE s.entity IN (".getEntity('societe').")";
 $sql .= " AND EXISTS (SELECT 1 FROM ".MAIN_DB_PREFIX."distance_distance d WHERE d.fk_soc = s.rowid AND d.fk_establishment = ".((int) $origin).")";
@@ -133,10 +134,27 @@ if (!$resql) {
 	if ($num > 0) {
 		require_once __DIR__.'/class/distance.class.php';
 		$distancedao = new Distance($db);
+		$thirdpartystatic = new Societe($db);
 
 		while ($obj = $db->fetch_object($resql)) {
+			$thirdpartystatic->id = (int) $obj->rowid;
+			$thirdpartystatic->name = $obj->nom;
+			$thirdpartystatic->name_alias = $obj->name_alias;
+			$thirdpartystatic->address = $obj->address;
+			$thirdpartystatic->zip = $obj->zip;
+			$thirdpartystatic->town = $obj->town;
+			$thirdpartystatic->email = $obj->email;
+			$thirdpartystatic->phone = $obj->phone;
+			$thirdpartystatic->client = $obj->client;
+			$thirdpartystatic->fournisseur = $obj->fournisseur;
+			$thirdpartystatic->code_client = $obj->code_client;
+			$thirdpartystatic->code_fournisseur = $obj->code_fournisseur;
+			$thirdpartystatic->canvas = $obj->canvas;
+			$thirdpartystatic->status = $obj->status;
+			$thirdpartystatic->entity = $obj->entity;
+
 			print '<tr class="oddeven">';
-			print '<td><a href="'.DOL_URL_ROOT.'/societe/card.php?socid='.$obj->rowid.'">'.dol_escape_htmltag($obj->nom).'</a></td>';
+			print '<td class="tdoverflowmax300">'.$thirdpartystatic->getNomUrl(1).'</td>';
 			print '<td>'.dol_escape_htmltag(trim($obj->zip.' '.$obj->town)).'</td>';
 
 			$rows = $distancedao->fetchByThirdparty($obj->rowid, $origin);

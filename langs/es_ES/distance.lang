@@ -75,3 +75,31 @@ DistanceAboutPage = Página Acerca de Distancia
 # Top menu page
 #
 DistanceArea = Distancia
+
+#
+# Messages and run log
+#
+ModulesDisQutons = Módulos disQutons
+DistanceBadRequest = Petición incorrecta o token caducado
+DistanceThirdpartyWithoutId = El tercero no tiene identificador
+DistanceNoAddress = sin dirección, cálculo omitido
+DistanceAddressNotFound = Dirección no encontrada
+DistanceOriginNotFound = Dirección de referencia no encontrada: '%s'
+DistanceBelowMinKm = Distancia en línea recta (%s km) inferior al umbral mínimo (%s km)
+DistanceAboveMaxKm = Distancia en línea recta (%s km) superior al umbral máximo (%s km)
+DistanceRouteFailed = Error en el cálculo de la ruta
+DistanceLogThirdparty = Tercero #%s (%s): %s
+DistanceLogThirdpartyMode = Tercero #%s (%s), %s: %s
+DistanceLogResultDiscarded = Resultado descartado para '%s' (fuera de la zona %s): '%s'
+DistanceLogSimplifiedAddress = Dirección encontrada en forma simplificada: '%s'
+DistanceLogGeocodingNoResponse = Geocodificación fallida (sin respuesta) para '%s'
+DistanceLogGeocodingInvalid = Geocodificación fallida (respuesta no válida) para '%s'
+DistanceLogGeocodingNotFound = Dirección desconocida para el geocodificador: '%s'
+DistanceLogServerUnreachable = No se pudo llamar al servidor '%s': %s
+DistanceLogServerHttpCode = El servidor '%s' respondió con el código HTTP %s
+DistanceLogSqlError = Error SQL al seleccionar los terceros: %s
+DistanceMassCalcServerError = Error: %s. Proceso detenido.
+DistanceMassCalcInvalidResponse = respuesta no válida
+DistanceCronNothingToDo = Nada que hacer
+DistanceCronResult = %s cálculo(s)
+DistanceCronResultPartial = %s cálculo(s), continuará en la próxima ejecución
