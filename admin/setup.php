@@ -218,7 +218,7 @@ print '<tr class="oddeven"><td>'.$langs->trans("DistanceNominatimEmail").'</td><
 print '<input type="text" name="DISTANCE_NOMINATIM_EMAIL" class="minwidth300" value="'.dol_escape_htmltag(getDolGlobalString('DISTANCE_NOMINATIM_EMAIL')).'"> <span class="opacitymedium">('.$langs->trans("DistanceNominatimEmailHint").')</span>';
 print '</td></tr>';
 print '<tr class="oddeven"><td>'.$langs->trans("DistanceUserAgent").'</td><td>';
-print '<input type="text" name="DISTANCE_USER_AGENT" class="minwidth300" value="'.dol_escape_htmltag(getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.1')).'">';
+print '<input type="text" name="DISTANCE_USER_AGENT" class="minwidth300" value="'.dol_escape_htmltag(getDolGlobalString('DISTANCE_USER_AGENT', 'Dolibarr-DistanceModule/1.2')).'">';
 print '</td></tr>';
 print '</table><br>';
 
@@ -275,11 +275,13 @@ jQuery(document).ready(function () {
 	var cursor = 0;
 	var stats = {nb_soc: 0, nb_computed: 0, nb_error: 0};
 	var lbl = {
-		computations: <?php echo json_encode($langs->trans("DistanceMassCalcComputations")); ?>,
-		errors: <?php echo json_encode($langs->trans("DistanceMassCalcErrors")); ?>,
-		finished: <?php echo json_encode($langs->trans("DistanceMassCalcFinished")); ?>,
-		stopped: <?php echo json_encode($langs->trans("DistanceMassCalcStopped")); ?>,
-		networkError: <?php echo json_encode($langs->trans("DistanceMassCalcNetworkError")); ?>
+		computations: <?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcComputations")); ?>,
+		errors: <?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcErrors")); ?>,
+		finished: <?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcFinished")); ?>,
+		stopped: <?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcStopped")); ?>,
+		serverError: <?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcServerError", "%s")); ?>,
+		invalidResponse: <?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcInvalidResponse")); ?>,
+		networkError: <?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcNetworkError")); ?>
 	};
 
 	var $start = $('#distance-masscalc-start');
@@ -317,7 +319,7 @@ jQuery(document).ready(function () {
 			force: $('#distance-masscalc-force').is(':checked') ? 1 : 0
 		}, null, 'json').done(function (data) {
 			if (!data || data.error) {
-				appendLog(['Erreur : ' + (data ? data.error : 'reponse invalide') + ' - arret.']);
+				appendLog([lbl.serverError.replace('%s', data ? data.error : lbl.invalidResponse)]);
 				stopRun();
 				return;
 			}
@@ -352,7 +354,7 @@ jQuery(document).ready(function () {
 	}
 
 	$start.on('click', function () {
-		if (!confirm(<?php echo json_encode($langs->trans("DistanceMassCalcConfirm")); ?>)) {
+		if (!confirm(<?php echo json_encode($langs->transnoentitiesnoconv("DistanceMassCalcConfirm")); ?>)) {
 			return;
 		}
 		var chosen = parseInt($('#distance-masscalc-origin').val(), 10);

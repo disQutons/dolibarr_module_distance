@@ -75,3 +75,31 @@ DistanceAboutPage = Distance about page
 # Top menu page
 #
 DistanceArea = Distance
+
+#
+# Messages and run log
+#
+ModulesDisQutons = disQutons modules
+DistanceBadRequest = Bad request or expired token
+DistanceThirdpartyWithoutId = The thirdparty has no id
+DistanceNoAddress = no address, computation skipped
+DistanceAddressNotFound = Address not found
+DistanceOriginNotFound = Reference address not found: '%s'
+DistanceBelowMinKm = Straight-line distance (%s km) below the minimum threshold (%s km)
+DistanceAboveMaxKm = Straight-line distance (%s km) above the maximum threshold (%s km)
+DistanceRouteFailed = Route computation failed
+DistanceLogThirdparty = Thirdparty #%s (%s): %s
+DistanceLogThirdpartyMode = Thirdparty #%s (%s), %s: %s
+DistanceLogResultDiscarded = Result discarded for '%s' (outside the %s area): '%s'
+DistanceLogSimplifiedAddress = Address found in a simplified form: '%s'
+DistanceLogGeocodingNoResponse = Geocoding failed (no response) for '%s'
+DistanceLogGeocodingInvalid = Geocoding failed (invalid response) for '%s'
+DistanceLogGeocodingNotFound = Address unknown to the geocoder: '%s'
+DistanceLogServerUnreachable = Call to server '%s' failed: %s
+DistanceLogServerHttpCode = Server '%s' answered with HTTP code %s
+DistanceLogSqlError = SQL error while selecting the thirdparties: %s
+DistanceMassCalcServerError = Error: %s. Run stopped.
+DistanceMassCalcInvalidResponse = invalid response
+DistanceCronNothingToDo = Nothing to do
+DistanceCronResult = %s computation(s)
+DistanceCronResultPartial = %s computation(s), to be continued in the next run

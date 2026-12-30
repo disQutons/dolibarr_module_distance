@@ -75,3 +75,31 @@ DistanceAboutPage = Infoseite von Entfernung
 # Top menu page
 #
 DistanceArea = Entfernung
+
+#
+# Messages and run log
+#
+ModulesDisQutons = disQutons-Module
+DistanceBadRequest = Ungültige Anfrage oder abgelaufenes Token
+DistanceThirdpartyWithoutId = Der Geschäftspartner hat keine ID
+DistanceNoAddress = keine Adresse, Berechnung übersprungen
+DistanceAddressNotFound = Adresse nicht gefunden
+DistanceOriginNotFound = Referenzadresse nicht gefunden: '%s'
+DistanceBelowMinKm = Luftlinie (%s km) unter dem Mindestschwellenwert (%s km)
+DistanceAboveMaxKm = Luftlinie (%s km) über dem Höchstschwellenwert (%s km)
+DistanceRouteFailed = Routenberechnung fehlgeschlagen
+DistanceLogThirdparty = Geschäftspartner #%s (%s): %s
+DistanceLogThirdpartyMode = Geschäftspartner #%s (%s), %s: %s
+DistanceLogResultDiscarded = Ergebnis für '%s' verworfen (außerhalb des Gebiets %s): '%s'
+DistanceLogSimplifiedAddress = Adresse in vereinfachter Form gefunden: '%s'
+DistanceLogGeocodingNoResponse = Geokodierung fehlgeschlagen (keine Antwort) für '%s'
+DistanceLogGeocodingInvalid = Geokodierung fehlgeschlagen (ungültige Antwort) für '%s'
+DistanceLogGeocodingNotFound = Adresse dem Geokodierer unbekannt: '%s'
+DistanceLogServerUnreachable = Aufruf des Servers '%s' fehlgeschlagen: %s
+DistanceLogServerHttpCode = Der Server '%s' hat mit dem HTTP-Code %s geantwortet
+DistanceLogSqlError = SQL-Fehler bei der Auswahl der Geschäftspartner: %s
+DistanceMassCalcServerError = Fehler: %s. Verarbeitung abgebrochen.
+DistanceMassCalcInvalidResponse = ungültige Antwort
+DistanceCronNothingToDo = Nichts zu tun
+DistanceCronResult = %s Berechnung(en)
+DistanceCronResultPartial = %s Berechnung(en), Fortsetzung bei der nächsten Ausführung

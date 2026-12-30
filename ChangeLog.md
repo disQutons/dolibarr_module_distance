@@ -1,5 +1,13 @@
 # CHANGELOG MODULE DISTANCE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.2
+
+- Translate the messages of the run log, of the scheduled job and of the mass computation (5 languages).
+- Summary page: use the standard Dolibarr link and tooltip of the thirdparties.
+- README: list the data sent to the geocoding and routing services.
+- Minimum version is now Dolibarr 20 (tested from 20 to 24): the module did not work properly on older ones.
+- Remove the unused template code, tests and SQL script.
+
 ## 1.1
 
 **After updating, disable then enable the module**: the database has to be updated.

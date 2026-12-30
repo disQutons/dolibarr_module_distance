@@ -75,3 +75,31 @@ DistanceAboutPage = Page à propos de Distance
 # Top menu page
 #
 DistanceArea = Distance
+
+#
+# Messages and run log
+#
+ModulesDisQutons = Modules disQutons
+DistanceBadRequest = Requête incorrecte ou jeton expiré
+DistanceThirdpartyWithoutId = Le tiers n'a pas d'identifiant
+DistanceNoAddress = pas d'adresse, calcul ignoré
+DistanceAddressNotFound = Adresse introuvable
+DistanceOriginNotFound = Adresse de référence introuvable : '%s'
+DistanceBelowMinKm = Distance à vol d'oiseau (%s km) inférieure au seuil minimum (%s km)
+DistanceAboveMaxKm = Distance à vol d'oiseau (%s km) supérieure au seuil maximum (%s km)
+DistanceRouteFailed = Échec du calcul d'itinéraire
+DistanceLogThirdparty = Tiers #%s (%s) : %s
+DistanceLogThirdpartyMode = Tiers #%s (%s), %s : %s
+DistanceLogResultDiscarded = Résultat écarté pour '%s' (hors du secteur %s) : '%s'
+DistanceLogSimplifiedAddress = Adresse trouvée sous une forme simplifiée : '%s'
+DistanceLogGeocodingNoResponse = Géocodage échoué (pas de réponse) pour '%s'
+DistanceLogGeocodingInvalid = Géocodage échoué (réponse invalide) pour '%s'
+DistanceLogGeocodingNotFound = Adresse introuvable par le géocodeur : '%s'
+DistanceLogServerUnreachable = Appel du serveur '%s' impossible : %s
+DistanceLogServerHttpCode = Le serveur '%s' a répondu avec le code HTTP %s
+DistanceLogSqlError = Erreur SQL lors de la sélection des tiers : %s
+DistanceMassCalcServerError = Erreur : %s. Arrêt du traitement.
+DistanceMassCalcInvalidResponse = réponse invalide
+DistanceCronNothingToDo = Rien à faire
+DistanceCronResult = %s calcul(s)
+DistanceCronResultPartial = %s calcul(s), suite à la prochaine exécution

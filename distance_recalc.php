@@ -67,13 +67,13 @@ require_once __DIR__.'/class/distancemanager.class.php';
  * @var User $user
  */
 
-$langs->loadLangs(array('companies', 'distance@distance'));
+$langs->loadLangs(array('errors', 'companies', 'distance@distance'));
 
 $id = GETPOSTINT('id');
 $action = GETPOST('action', 'aZ09');
 
 if (!isModEnabled('distance')) {
-	accessforbidden('Module not enabled');
+	accessforbidden();
 }
 if (!$user->hasRight('societe', 'creer')) {
 	accessforbidden();
@@ -81,13 +81,13 @@ if (!$user->hasRight('societe', 'creer')) {
 if ($action !== 'recalc' || !$id) {
 	// Either the token was missing/invalid (main.inc.php strips 'action' from $_GET in that
 	// case) or the page was reached without going through the banner button.
-	accessforbidden('Bad request or expired token');
+	accessforbidden($langs->trans('DistanceBadRequest'));
 }
 
 $object = new Societe($db);
 $result = $object->fetch($id);
 if ($result <= 0) {
-	recordNotFound();
+	accessforbidden($langs->trans('ErrorRecordNotFound'));
 }
 
 $manager = new DistanceManager($db);
